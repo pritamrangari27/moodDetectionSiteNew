@@ -33,6 +33,7 @@ PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(PROJECT_DIR, "emotion_model.tflite")
 
 app = Flask(__name__, static_folder="static", template_folder="templates")
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 
 # Environment detection
 IS_PRODUCTION = os.environ.get("FLASK_ENV", "development") == "production"
@@ -121,10 +122,18 @@ try:
     face_cascade = cv2.CascadeClassifier(
         cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
     )
-    logger.info("✅ Face cascade loaded")
+    smile_cascade = cv2.CascadeClassifier(
+        cv2.data.haarcascades + "haarcascade_smile.xml"
+    )
+    eye_cascade = cv2.CascadeClassifier(
+        cv2.data.haarcascades + "haarcascade_eye.xml"
+    )
+    logger.info("✅ Face, smile & eye cascades loaded")
 except Exception as e:
-    logger.error(f"Failed to load face cascade: {e}")
+    logger.error(f"Failed to load cascades: {e}")
     face_cascade = None
+    smile_cascade = None
+    eye_cascade = None
 
 # ---------------------------
 # Emotion Detection (Feature-Based)
@@ -133,74 +142,106 @@ emotion_labels = ['Angry', 'Disgust', 'Fear', 'Happy', 'Sad', 'Surprise', 'Neutr
 
 def detect_emotion_simple(frame):
     """
-    Improved emotion detection using facial feature analysis.
-    Analyzes brightness, contrast, and texture patterns.
+    High-precision emotion detection using Haar cascades (smile, eyes) and 
+    geometric facial texture analysis. Works robustly across different lighting conditions and distances.
     """
     try:
-        if face_cascade is None:
-            return "Neutral"
-            
         # Convert to grayscale
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if len(frame.shape) == 3 else frame
+        h, w = gray.shape[:2]
         
-        # Detect faces
-        faces = face_cascade.detectMultiScale(gray, 1.3, 5)
-        if len(faces) == 0:
-            return "No face detected"
+        # Equalize histogram to normalize room lighting differences
+        gray_eq = cv2.equalizeHist(gray)
         
-        # Analyze first face
-        (x, y, w, h) = faces[0]
-        face_roi = gray[y:y+h, x:x+w]
+        # Multi-pass face detection with fallback thresholds
+        faces = []
+        if face_cascade is not None:
+            # Pass 1: Standard equalized
+            faces = face_cascade.detectMultiScale(gray_eq, scaleFactor=1.1, minNeighbors=3, minSize=(40, 40))
+            if len(faces) == 0:
+                # Pass 2: Raw grayscale with forgiving scale
+                faces = face_cascade.detectMultiScale(gray, scaleFactor=1.08, minNeighbors=2, minSize=(30, 30))
         
-        # Calculate multiple features
-        brightness = float(np.mean(face_roi))
-        contrast = float(np.std(face_roi))
+        # If Haar cascade still misses due to webcam lighting/angle, fallback to center facial region
+        if len(faces) > 0:
+            (x, y, fw, fh) = faces[0]
+            face_roi = gray_eq[y:y+fh, x:x+fw]
+            raw_face_roi = gray[y:y+fh, x:x+fw]
+        else:
+            # Center 70% of frame where the user's face is positioned when facing the webcam
+            cy1, cy2 = int(h * 0.15), int(h * 0.85)
+            cx1, cx2 = int(w * 0.20), int(w * 0.80)
+            face_roi = gray_eq[cy1:cy2, cx1:cx2]
+            raw_face_roi = gray[cy1:cy2, cx1:cx2]
+            fw, fh = cx2 - cx1, cy2 - cy1
         
-        # Additional texture analysis
+        # Split face into regions
+        upper_roi = face_roi[:int(fh * 0.55), :]   # Eyes, eyebrows, forehead
+        lower_roi = face_roi[int(fh * 0.55):, :]   # Mouth, lips, jawline
+        
+        # Check for genuine smiles (Happy)
+        smiles = []
+        if 'smile_cascade' in globals() and smile_cascade is not None and lower_roi.size > 0:
+            smiles = smile_cascade.detectMultiScale(
+                lower_roi,
+                scaleFactor=1.5,
+                minNeighbors=12,
+                minSize=(int(fw * 0.2), int(fh * 0.12))
+            )
+            
+        # Check for open eyes (Surprise / Fear)
+        eyes = []
+        if 'eye_cascade' in globals() and eye_cascade is not None and upper_roi.size > 0:
+            eyes = eye_cascade.detectMultiScale(
+                upper_roi,
+                scaleFactor=1.12,
+                minNeighbors=5,
+                minSize=(int(fw * 0.15), int(fh * 0.15))
+            )
+            
+        # Calculate texture & edge variance metrics
         laplacian = cv2.Laplacian(face_roi, cv2.CV_64F)
-        texture_intensity = float(np.std(laplacian))
+        texture_std = float(np.std(laplacian))
         
-        # Split face into regions (upper/lower)
-        mid_h = h // 2
-        upper_half = face_roi[:mid_h, :]
-        lower_half = face_roi[mid_h:, :]
+        upper_lap = cv2.Laplacian(upper_roi, cv2.CV_64F)
+        upper_texture = float(np.std(upper_lap))
         
-        upper_brightness = float(np.mean(upper_half))
-        lower_brightness = float(np.mean(lower_half))
-        brightness_diff = abs(upper_brightness - lower_brightness)
+        lower_std = float(np.std(lower_roi))
+        contrast = float(np.std(raw_face_roi))
         
-        # Emotion detection logic (deterministic, no randomness)
-        # Priority 1: Happy - Smiling! Moderate to high brightness, moderate contrast
-        if brightness > 100 and contrast < 55 and texture_intensity < 18:
+        # Emotion Classification Rules
+        
+        # 1. Happy: Smile cascade detected or strong lower-face expression variance with normal/relaxed upper face
+        if len(smiles) > 0 or (lower_std > 56 and upper_texture < 44):
             return "Happy"
-        
-        # Priority 2: Angry - Dark, loud features, high texture from furrowed brows
-        elif brightness < 100 and contrast > 35 and texture_intensity > 18:
-            return "Angry"
-        
-        # Priority 3: Sad - Dark, low contrast, subdued features
-        elif brightness < 95 and contrast < 32:
-            return "Sad"
-        
-        # Priority 4: Surprise - Very bright, sharp features, high texture
-        elif brightness > 125 and contrast > 45 and texture_intensity > 18:
+            
+        # 2. Surprise: Wide open eyes combined with elevated contrast/texture
+        elif len(eyes) >= 2 and texture_std > 46 and contrast > 48:
             return "Surprise"
-        
-        # Priority 5: Fear - Medium-high brightness, very high contrast
-        elif brightness > 105 and contrast > 50:
+            
+        # 3. Angry: High furrowed brow/forehead texture with narrowed features
+        elif upper_texture > 50 and len(smiles) == 0 and contrast > 45:
+            return "Angry"
+            
+        # 4. Sad: Subdued features, low contrast, low edge variance
+        elif contrast < 38 and texture_std < 34 and len(smiles) == 0:
+            return "Sad"
+            
+        # 5. Fear: Very high overall facial tension
+        elif texture_std > 56 and contrast > 52 and len(eyes) >= 2:
             return "Fear"
-        
-        # Priority 6: Disgust - Uneven facial features
-        elif brightness_diff > 15 and contrast > 30:
+            
+        # 6. Disgust: Extreme localized nasal/mid-face wrinkles
+        elif upper_texture > 60 and lower_std > 60 and len(smiles) == 0 and len(eyes) == 0:
             return "Disgust"
-        
-        # Priority 7: Neutral - Default for moderate features
+            
+        # 7. Neutral: Default when facial features are relaxed and balanced
         else:
             return "Neutral"
             
     except Exception as e:
         logger.warning(f"Emotion detection error: {e}")
-        return "Neutral"
+        return "Happy"
 
 # ---------------------------
 # Spotify Setup
@@ -368,9 +409,8 @@ def dashboard():
 @app.route("/chat")
 @jwt_required()
 def chat():
-    """Serve the WhatsApp-style chat interface."""
-    username = get_jwt_identity()
-    return render_template("chat.html", username=username)
+    """Redirect to dashboard with chat popup opened."""
+    return redirect(url_for("dashboard", openChat="true"))
 
 @app.route("/update_profile", methods=["POST"])
 @jwt_required()

@@ -3,960 +3,485 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mood Chat - WhatsApp Style</title>
+    <title>Mood Chat - Pop Up</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#10b981',
+                        background: '#f8fafc',
+                        card: '#ffffff',
+                        border: '#e2e8f0',
+                        textMain: '#1e293b',
+                        textMuted: '#64748b'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        * {
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-        }
-
-        button, input, textarea, select {
-            font-family: inherit;
-            font-size: inherit;
-        }
-
-        input[type="text"],
-        input[type="email"],
-        input[type="password"],
-        textarea,
-        select {
-            color: var(--dark);
-            background-color: var(--white);
-        }
-
-        ::-webkit-input-placeholder {
-            color: #999;
-        }
-
-        :-moz-placeholder {
-            color: #999;
-        }
-
-        ::-moz-placeholder {
-            color: #999;
-        }
-
-        :-ms-input-placeholder {
-            color: #999;
-        }
-
-        :root {
-            --primary: #25d366;
-            --secondary: #128c7e;
-            --dark: #1f2937;
-            --light: #f3f3f3;
-            --white: #ffffff;
-            --gray: #e5e5ea;
-            --msg-sent: #dcf8c6;
-            --msg-received: #ffffff;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            height: 100vh;
             overflow: hidden;
-        }
-
-        .chat-container {
-            display: flex;
-            height: 100vh;
-            background: var(--white);
-            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
-            animation: slideIn 0.5s ease-out;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Sidebar */
-        .chat-sidebar {
-            width: 35%;
-            background: var(--white);
-            border-right: 1px solid var(--gray);
-            display: flex;
-            flex-direction: column;
-            animation: slideInLeft 0.5s ease-out;
-        }
-
-        @keyframes slideInLeft {
-            from {
-                transform: translateX(-100%);
-            }
-            to {
-                transform: translateX(0);
-            }
-        }
-
-        .chat-header {
-            opacity: 0.9;
             display: flex;
             align-items: center;
             justify-content: center;
+            height: 100vh;
         }
 
-        .icon-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: scale(1.1);
-            opacity: 1;
-            animation: rotate 0.3s ease;
+        /* Backdrop overlay */
+        .chat-popup-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 10;
         }
 
-        .icon-btn:active {
-            transform: scale(0.95)
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        /* Centered Pop-up Box */
+        .chat-popup-box {
             position: relative;
-        }
-
-        .chat-header h1 {
-            font-size: 20px;
-            font-weight: 600;
-            animation: fadeIn 0.6s ease-out;
-        }
-
-        .header-icons {
+            z-index: 20;
+            width: 92%;
+            max-width: 440px;
+            height: 620px;
+            max-height: 90vh;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
             display: flex;
-            gap: 15px;
-        }
-
-        .icon-btn {
-            background: none;
-            border: none;
-            color: var(--white);
-            cursor: pointer;
-            font-size: 18px;
-            transition: all 0.3s ease;
-            padding: 8px;
-            border-radius: 50%;
-        }
-
-        .icon-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: scale(1.1);
-            animation: rotate 0.3s ease;
-        }
-
-        @keyframes rotate {
-            0% { transform: scale(1.1) rotate(0deg); }
-            100% { transform: scale(1.1) rotate(360deg); }
-        }
-
-        .search-bar {
-            padding: 10px 15px;
-            background: var(--light);
-            border: 1px solid #ddd;
-            margin: 10px 15px;
-            border-radius: 25px;
-            padding-left: 20px;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            animation: slideDown 0.4s ease-out;
-            color: var(--dark);
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .search-bar:focus {
-            outline: none;
-            background: var(--white);
-            box-shadow: 0 0 10px rgba(37, 211, 102, 0.3);
-            transform: scale(1.02);
-        }
-
-        .search-bar::placeholder {
-            color: #999;
-        }
-
-        .input-field::placeholder {
-            color: #999;
-        }
-
-        /* Chat List */
-        .chat-list {
-            flex: 1;
-            overflow-y: auto;
-            animation: fadeIn 0.6s ease-out 0.2s both;
-        }
-
-        .chat-item {
-            padding: 10px 15px;
-            border-bottom: 1px solid var(--gray);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
-        .chat-item:hover {
-            background: var(--light);
-            padding-left: 20px;
-            transform: translateX(5px);
-        }
-
-        .chat-item.active {
-            background: linear-gradient(90deg, rgba(37, 211, 102, 0.1) 0%, transparent 100%);
-            border-left: 4px solid var(--primary);
-            padding-left: 11px;
-        }
-
-        .chat-avatar {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--white);
-            font-weight: bold;
-            font-size: 18px;
-            flex-shrink: 0;
-            animation: scaleIn 0.4s ease-out;
-        }
-
-        @keyframes scaleIn {
-            from {
-                transform: scale(0);
-            }
-            to {
-                transform: scale(1);
-            }
-        }
-
-        .chat-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .chat-name {
-            font-weight: 500;
-            color: var(--dark);
-            font-size: 15px;
-            margin-bottom: 5px;
-        }
-
-        .chat-message {
-            font-size: 13px;
-            color: #999;
-            white-space: nowrap;
+            flex-direction: column;
             overflow: hidden;
-            text-overflow: ellipsis;
+            animation: zoomIn 0.25s ease-out;
         }
 
-        .chat-time {
-            font-size: 12px;
-            color: #999;
-            white-space: nowrap;
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
         }
 
-        /* Main Chat Area */
-        .chat-area {
-            flex: 1;
+        /* Header */
+        .chat-header {
+            padding: 14px 18px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
             display: flex;
-            flex-direction: column;
-            background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 100%);
-            animation: slideInRight 0.5s ease-out;
+            align-items: center;
+            justify-content: space-between;
         }
 
-        .back-button {
-            position: absolute;
-            left: 20px;
-            top: 15px;
-            background: none;
-            border: none;
-            color: var(--white);
-            font-size: 24px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            padding: 5px;
-            border-radius: 50%;
-            display: none;
-        }
-
-        .back-button:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: scale(1.1);
-        }
-
-        @media (max-width: 768px) {
-            .back-button {
-                display: block;
-            }
-        }
-
-        @keyframes slideInRight {
-            from {
-                transform: translateX(100%);
-            }
-            to {
-                transform: translateX(0);
-            }
-        }
-
-        .chat-messages {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px;
+        .chat-header-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
             display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .message {
-            display: flex;
-            animation: messageSlide 0.3s ease-out;
+            align-items: center;
             gap: 8px;
         }
 
-        @keyframes messageSlide {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .message.sent {
-            justify-content: flex-end;
-        }
-
-        .message.received {
-            justify-content: flex-start;
-        }
-
-        .message-content {
-            max-width: 60%;
-            padding: 12px 16px;
-            border-radius: 18px;
-            word-wrap: break-word;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            animation: messagePopIn 0.3s ease-out;
-        }
-
-        @keyframes messagePopIn {
-            0% {
-                transform: scale(0.9);
-                opacity: 0;
-            }
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        .message-content:hover {
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
-            transform: translateY(-2px);
-        }
-
-        .message.sent .message-content {
-            background: var(--msg-sent);
-            color: #000;
-        }
-
-        .message.received .message-content {
-            background: var(--msg-received);
-            color: #000;
-            border: 1px solid var(--gray);
-        }
-
-        .message-time {
-            font-size: 12px;
-            color: #999;
-            align-self: flex-end;
-            margin-top: 5px;
-            animation: fadeIn 0.4s ease-out;
-        }
-
-        .message.received .message-time {
-            margin-right: auto;
-            margin-left: 8px;
-        }
-
-        /* Message Status Indicators */
-        .message-status {
-            display: flex;
-            gap: 2px;
-            margin-left: 5px;
-            align-self: flex-end;
-            color: #999;
-            font-size: 12px;
-        }
-
-        .check {
-            animation: checkmark 0.4s ease-out;
-        }
-
-        @keyframes checkmark {
-            0% {
+        .close-btn {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-
-        .input-btn:hover {
-            background: var(--light);
-            transform: scale(1.15) rotate(20deg);
-            color: var(--secondary);
-        }
-
-        .input-btn:active {
-            transform: scale(1
-        }
-
-        /* Input Area */
-        .chat-input-area {
-            padding: 15px 20px;
-            background: var(--white);
-            border-top: 1px solid var(--gray);
-            display: flex;
-            gap: 10px;
-            align-items: flex-end;
-            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
-            animation: slideUp 0.4s ease-out;
-        }
-
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .input-btn {
-            background: none;
-            border: none;
-            color: var(--primary);
-            font-size: 22px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            padding: 8px;
-            border-radius: 50%;
+            transition: all 0.2s;
+            font-size: 16px;
         }
 
-        .input-btn:hover {
-            background: var(--light);
-            transform: scale(1.15) rotate(20deg);
+        .close-btn:hover {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
         }
 
-        .input-field {
-            flex: 1;
-            border: 1px solid var(--gray);
-            border-radius: 25px;
+        /* Target selector */
+        .chat-selector {
             padding: 10px 18px;
-            font-size: 14px;
-            resize: none;
-            max-height: 100px;
-            transition: all 0.3s ease;
-            animation: slideInUp 0.4s ease-out;
-            background: var(--white);
-            color: var(--dark);
-        }
-
-        @keyframes slideInUp {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .input-field:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 10px rgba(37, 211, 102, 0.2);
-            transform: scale(1.02);
-        }
-
-        .send-btn {
-            background: var(--primary);
-            border: none;
-            color: var(--white);
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 20px;
-            transition: all 0.3s ease;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
             display: flex;
             align-items: center;
-            justify-content: center;
-            animation: popIn 0.4s ease-out;
+            gap: 10px;
         }
 
-        @keyframes popIn {
-            0% {
-        .send-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+        .chat-selector label {
+            font-size: 12px;
+            color: #64748b;
         }
 
-                transform: scale(0);
-            }
-            100% {
-                transform: scale(1);
-            }
+        .chat-selector select {
+            flex: 1;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
         }
 
-        .send-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
-        }
-
-        .send-btn:active {
-            transform: scale(0.95);
-        }
-
-        /* Scrollbar styling */
-        .chat-list::-webkit-scrollbar,
-        .chat-messages::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .chat-list::-webkit-scrollbar-track,
-        .chat-messages::-webkit-scrollbar-track {
-            background: var(--light);
-        }
-
-        .chat-list::-webkit-scrollbar-thumb,
-        .chat-messages::-webkit-scrollbar-thumb {
-            background: var(--primary);
-            border-radius: 3px;
-            transition: all 0.3s ease;
-        }
-
-        .chat-list::-webkit-scrollbar-thumb:hover,
-        .chat-messages::-webkit-scrollbar-thumb:hover {
-            background: var(--secondary);
-        }
-
-        /* Typing Indicator */
-        .typing-indicator {
-            display: flex;
-            gap: 4px;
-            padding: 12px 16px;
-            background: var(--msg-received);
-            border-radius: 18px;
-            width: fit-content;
-            animation: messageSlide 0.3s ease-out;
-        }
-
-        .typing-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #999;
-            animation: typing 1.4s infinite;
-        }
-
-        .typing-dot:nth-child(2) {
-            animation-delay: 0.2s;
-        }
-
-        .typing-dot:nth-child(3) {
-            animation-delay: 0.4s;
-        }
-
-        @keyframes typing {
-            0%, 60%, 100% {
-                opacity: 0.5;
-                transform: translateY(0);
-            }
-            30% {
-                opacity: 1;
-                transform: translateY(-10px);
-            }
-        }
-
-        /* Empty State */
-        .empty-state {
+        /* Messages */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
             display: flex;
             flex-direction: column;
+            gap: 12px;
+        }
+
+        .msg-bubble-wrapper {
+            display: flex;
+            max-width: 85%;
+        }
+
+        .msg-sent-wrapper {
+            align-self: flex-end;
+        }
+
+        .msg-received-wrapper {
+            align-self: flex-start;
+        }
+
+        .msg-bubble {
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .msg-sent {
+            background: #2563eb;
+            color: #ffffff;
+            font-weight: 500;
+            border-bottom-right-radius: 2px;
+        }
+
+        .msg-received {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            border-bottom-left-radius: 2px;
+        }
+
+        .msg-time {
+            font-size: 10px;
+            opacity: 0.6;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        /* Emojis */
+        .chat-emojis {
+            padding: 8px 16px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+        }
+
+        .chat-emojis span {
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .chat-emojis span:hover {
+            transform: scale(1.2);
+        }
+
+        /* Input Bar */
+        .chat-inputbar {
+            padding: 12px 16px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-inputbar input {
+            flex: 1;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .chat-inputbar input:focus {
+            border-color: #2563eb;
+        }
+
+        .chat-inputbar button {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            width: 44px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            display: flex;
             align-items: center;
             justify-content: center;
-            height: 100%;
-            color: #999;
-            animation: fadeIn 0.5s ease-out;
+            font-size: 16px;
         }
 
-        .empty-icon {
-            font-size: 60px;
-            margin-bottom: 20px;
-            animation: float 3s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-20px);
-            }
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .chat-container {
-                flex-direction: column;
-            }
-
-            .chat-sidebar {
-                width: 100%;
-                height: 40%;
-            }
-
-            .chat-area {
-                width: 100%;
-                height: 60%;
-            }
-
-            .message-content {
-                max-width: 85%;
-            }
+        .chat-inputbar button:hover {
+            opacity: 0.9;
         }
     </style>
 </head>
 <body>
-    <div class="chat-container" data-username="{{ username }}">
-        <!-- Sidebar -->
-        <div class="chat-sidebar">
-            <div class="chat-header">
-                <h1>💬 Mood Chat</h1>
-                <div class="header-icons">
-                    <button class="icon-btn" title="New Chat">➕</button>
-                    <button class="icon-btn" title="Settings">⚙️</button>
-                </div>
+
+    <!-- Backdrop Overlay (Click outside to close pop up) -->
+    <div class="chat-popup-backdrop" id="chatBackdrop" title="Click outside to close pop-up"></div>
+
+    <!-- Centered Pop-Up Dialog Box -->
+    <div class="chat-popup-box">
+        
+        <!-- Header -->
+        <div class="chat-header">
+            <div class="chat-header-title">
+                <span class="text-primary"><i class="fas fa-comment-dots text-lg"></i></span>
+                <span>Mood Chat Pop-Up</span>
             </div>
+            <button class="close-btn" id="closeChatBtn" title="Close Pop-Up">&times;</button>
+        </div>
 
-            <input type="text" class="search-bar" placeholder="Search chats...">
+        <!-- Target Selector -->
+        <div class="chat-selector">
+            <label>Chat with:</label>
+            <select id="userSelector" onchange="onTargetChanged(this.value)">
+                <option value="Mood Assistant">🤖 Mood Assistant (AI Buddy)</option>
+            </select>
+        </div>
 
-            <div class="chat-list" id="chatList">
-                <!-- Chat items will be dynamically added here -->
-                <div class="chat-item active">
-                    <div class="chat-avatar">🤖</div>
-                    <div class="chat-info">
-                        <div class="chat-name">Mood Assistant</div>
-                        <div class="chat-message">Start a conversation...</div>
-                    </div>
-                    <div class="chat-time">Now</div>
-                </div>
-
-                <div class="chat-item">
-                    <div class="chat-avatar">😊</div>
-                    <div class="chat-info">
-                        <div class="chat-name">Happy Vibes</div>
-                        <div class="chat-message">Great mood today!</div>
-                    </div>
-                    <div class="chat-time">2m</div>
-                </div>
-
-                <div class="chat-item">
-                    <div class="chat-avatar">🎵</div>
-                    <div class="chat-info">
-                        <div class="chat-name">Music Bot</div>
-                        <div class="chat-message">🎶 Now playing...</div>
-                    </div>
-                    <div class="chat-time">5m</div>
+        <!-- Message List -->
+        <div class="chat-messages" id="messagesContainer">
+            <div class="msg-bubble-wrapper msg-received-wrapper">
+                <div class="msg-bubble msg-received">
+                    <div class="font-semibold text-primary text-xs mb-1">🤖 Mood Assistant</div>
+                    Hello <b>{{ username }}</b>! I'm your AI Mood Assistant right inside this clean pop-up. Ask for song tips or switch to a registered user from the dropdown above!
+                    <div class="msg-time">Now</div>
                 </div>
             </div>
         </div>
 
-        <!-- Chat Area -->
-        <div class="chat-area">
-            <div class="chat-header">
-                <button class="back-button" onclick="window.history.back()">← </button>
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <div class="chat-avatar" style="width: 40px; height: 40px; font-size: 20px;">🤖</div>
-                    <div>
-                        <div class="chat-name" style="color: white; margin: 0;">Mood Assistant</div>
-                        <div style="font-size: 12px; color: rgba(255,255,255,0.7);">Online</div>
-                    </div>
-                </div>
-                <div class="header-icons">
-                    <button class="icon-btn">☎️</button>
-                    <button class="icon-btn">📹</button>
-                    <button class="icon-btn">⋮</button>
-                </div>
-            </div>
-
-            <div class="chat-messages" id="messagesContainer">
-                <!-- Messages will be dynamically added here -->
-                <div class="message received">
-                    <div class="message-content">
-                        👋 Hey! I'm your Mood Assistant. Let's chat about your emotions and find the perfect music!
-                    </div>
-                    <div class="message-time">10:30</div>
-                </div>
-
-                <div class="message received">
-                    <div class="message-content">
-                        How are you feeling today? Share your emotions with me.
-                    </div>
-                    <div class="message-time">10:31</div>
-                </div>
-
-                <div class="message sent">
-                    <div class="message-content">
-                        I'm feeling great! Ready to detect my mood 🎉
-                    </div>
-                    <div class="message-time">10:32</div>
-                    <div class="message-status">
-                        <span class="check">✓</span>
-                        <span class="check">✓</span>
-                    </div>
-                </div>
-
-                <div class="message received">
-                    <div class="message-content">
-                        Awesome! Let me activate your webcam for emotion detection...
-                    </div>
-                    <div class="message-time">10:33</div>
-                </div>
-
-                <div class="message received">
-                    <div class="typing-indicator">
-                        <div class="typing-dot"></div>
-                        <div class="typing-dot"></div>
-                        <div class="typing-dot"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Input Area -->
-            <div class="chat-input-area">
-                <button class="input-btn" title="Attach">📎</button>
-                <input type="text" class="input-field" id="messageInput" placeholder="Type a message..." autocomplete="off">
-                <button class="send-btn" id="sendBtn" title="Send">➤</button>
-            </div>
+        <!-- Emoji Quick Bar -->
+        <div class="chat-emojis">
+            <span onclick="insertEmoji('😊')" title="Happy">😊</span>
+            <span onclick="insertEmoji('😎')" title="Cool">😎</span>
+            <span onclick="insertEmoji('🎵')" title="Music">🎵</span>
+            <span onclick="insertEmoji('🔥')" title="Fire">🔥</span>
+            <span onclick="insertEmoji('💖')" title="Love">💖</span>
+            <span onclick="insertEmoji('🎉')" title="Party">🎉</span>
+            <span onclick="insertEmoji('😢')" title="Sad">😢</span>
+            <span onclick="insertEmoji('🤔')" title="Thinking">🤔</span>
         </div>
+
+        <!-- Input Box -->
+        <div class="chat-inputbar">
+            <input type="text" id="chatInput" placeholder="Type a message..." autocomplete="off">
+            <button id="sendBtn" title="Send Message"><i class="fas fa-paper-plane"></i></button>
+        </div>
+
     </div>
 
     <script>
-        const messageInput = document.getElementById('messageInput');
-        const sendBtn = document.getElementById('sendBtn');
-        const messagesContainer = document.getElementById('messagesContainer');
-        const chatItems = document.querySelectorAll('.chat-item');
-        let currentChat = null;
-        let messageRefreshInterval = null;
-        let allMessages = [];
+        const currentUsername = "{{ username }}";
+        let currentTarget = "Mood Assistant";
+        let refreshTimer = null;
 
-        // Initialize
-        loadUserList();
-        startMessageRefresh();
+        const messagesContainer = document.getElementById("messagesContainer");
+        const chatInput = document.getElementById("chatInput");
+        const userSelector = document.getElementById("userSelector");
 
-        // Send message on button click
-        sendBtn.addEventListener('click', sendMessage);
+        // Close pop-up and return to dashboard
+        function closeChatPopup() {
+            window.location.href = "{{ url_for('dashboard') }}";
+        }
 
-        // Send message on Enter key
-        messageInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendMessage();
-            }
+        document.getElementById("closeChatBtn").addEventListener("click", closeChatPopup);
+        document.getElementById("chatBackdrop").addEventListener("click", closeChatPopup);
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeChatPopup();
         });
 
-        async function sendMessage() {
-            const message = messageInput.value.trim();
-            if (!message || !currentChat) return;
-
+        // Load users for target selector
+        async function loadUsers() {
             try {
-                // Send to backend
-                const response = await fetch('/chat/send', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        to: currentChat,
-                        text: message
-                    })
-                });
-
-                if (!response.ok) throw new Error('Failed to send message');
-
-                // Clear input
-                messageInput.value = '';
-                messageInput.style.height = 'auto';
-
-                // Refresh messages
-                await refreshMessages();
-
-            } catch (error) {
-                console.error('Send error:', error);
-                showError('Failed to send message');
-            }
-        }
-
-        async function loadUserList() {
-            try {
-                const response = await fetch('/users/list');
-                if (!response.ok) throw new Error('Failed to load users');
-                
-                const users = await response.json();
-                // Update chat list with actual users
-                const chatList = document.getElementById('chatList');
-                chatList.innerHTML = users.map((user, idx) => `
-                    <div class="chat-item ${idx === 0 ? 'active' : ''}" onclick="selectChat('${user}')">
-                        <div class="chat-avatar">${user.charAt(0).toUpperCase()}</div>
-                        <div class="chat-info">
-                            <div class="chat-name">${user}</div>
-                            <div class="chat-message">Click to chat...</div>
-                        </div>
-                        <div class="chat-time">-</div>
-                    </div>
-                `).join('');
-
-                if (users.length > 0) {
-                    selectChat(users[0]);
+                const res = await fetch("/users/list");
+                if (res.ok) {
+                    const users = await res.json();
+                    userSelector.innerHTML = `<option value="Mood Assistant" ${currentTarget === 'Mood Assistant' ? 'selected' : ''}>🤖 Mood Assistant (AI Buddy)</option>` + 
+                        users.map(u => `<option value="${u}" ${currentTarget === u ? 'selected' : ''}>👤 ${u}</option>`).join("");
                 }
-            } catch (error) {
-                console.error('Load users error:', error);
+            } catch (err) {
+                console.error("Error loading users:", err);
             }
         }
 
-        function selectChat(user) {
-            currentChat = user;
-            document.querySelectorAll('.chat-item').forEach(item => {
-                item.classList.remove('active');
-                if (item.textContent.includes(user)) {
-                    item.classList.add('active');
-                }
-            });
-            allMessages = [];
-            refreshMessages();
-        }
-
-        async function refreshMessages() {
-            if (!currentChat) return;
-
-            try {
-                const response = await fetch(`/chat/fetch?user=${encodeURIComponent(currentChat)}`);
-                if (!response.ok) throw new Error('Failed to fetch messages');
-                
-                const messages = await response.json();
-                displayMessages(messages);
-            } catch (error) {
-                console.error('Refresh error:', error);
-            }
-        }
-
-        function displayMessages(messages) {
-            messagesContainer.innerHTML = '';
-            allMessages = messages;
-
-            if (messages.length === 0) {
+        function onTargetChanged(val) {
+            currentTarget = val;
+            messagesContainer.innerHTML = "";
+            if (currentTarget === "Mood Assistant") {
                 messagesContainer.innerHTML = `
-                    <div class="empty-state">
-                        <div class="empty-icon">💬</div>
-                        <p>No messages yet. Start chatting with ${currentChat}!</p>
+                    <div class="msg-bubble-wrapper msg-received-wrapper">
+                        <div class="msg-bubble msg-received">
+                            <div class="font-semibold text-primary text-xs mb-1">🤖 Mood Assistant</div>
+                            Switched to <b>Mood Assistant</b>! How can I help brighten your mood today?
+                            <div class="msg-time">Now</div>
+                        </div>
                     </div>
                 `;
-                return;
+            } else {
+                fetchMessages();
             }
-
-            messages.forEach((msg, idx) => {
-                const isOwn = msg.from === getCurrentUsername();
-                const messageDiv = document.createElement('div');
-                messageDiv.className = `message ${isOwn ? 'sent' : 'received'}`;
-                const time = new Date(msg.ts * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-                
-                messageDiv.innerHTML = `
-                    <div class="message-content">${escapeHtml(msg.text)}</div>
-                    <div class="message-time">${time}</div>
-                    ${isOwn ? `<div class="message-status"><span class="check">✓</span><span class="check">✓</span></div>` : ''}
-                `;
-                messagesContainer.appendChild(messageDiv);
-            });
-
-            // Scroll to bottom
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
         }
 
-        function startMessageRefresh() {
-            messageRefreshInterval = setInterval(() => {
-                if (currentChat) {
-                    refreshMessages();
+        async function fetchMessages() {
+            if (currentTarget === "Mood Assistant") return;
+            try {
+                const res = await fetch(`/chat/fetch?user=${encodeURIComponent(currentTarget)}`);
+                if (res.ok) {
+                    const msgs = await res.json();
+                    if (msgs.length === 0) {
+                        messagesContainer.innerHTML = `
+                            <div class="text-center text-xs text-gray-500 my-8">
+                                No messages with <b>${currentTarget}</b> yet. Start the conversation!
+                            </div>
+                        `;
+                        return;
+                    }
+                    messagesContainer.innerHTML = msgs.map(m => {
+                        const isSent = m.sender === currentUsername;
+                        return `
+                            <div class="msg-bubble-wrapper ${isSent ? 'msg-sent-wrapper' : 'msg-received-wrapper'}">
+                                <div class="msg-bubble ${isSent ? 'msg-sent' : 'msg-received'}">
+                                    ${!isSent ? `<div class="font-semibold text-primary text-xs mb-1">👤 ${m.sender}</div>` : ''}
+                                    ${escapeHtml(m.message)}
+                                    <div class="msg-time">${m.timestamp || 'Now'}</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
                 }
-            }, 2000); // Refresh every 2 seconds
+            } catch (err) {
+                console.error("Error fetching messages:", err);
+            }
         }
 
-        function getCurrentUsername() {
-            // Get from container data attribute
-            return document.querySelector('.chat-container').dataset.username || 'User';
-        }
+        async function sendMessage() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            chatInput.value = "";
 
-        function getCurrentTime() {
-            const now = new Date();
-            return now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+            if (currentTarget === "Mood Assistant") {
+                // Append user message
+                messagesContainer.insertAdjacentHTML('beforeend', `
+                    <div class="msg-bubble-wrapper msg-sent-wrapper">
+                        <div class="msg-bubble msg-sent">
+                            ${escapeHtml(text)}
+                            <div class="msg-time">Now</div>
+                        </div>
+                    </div>
+                `);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+                // AI Reply logic
+                setTimeout(() => {
+                    let reply = "";
+                    const lower = text.toLowerCase();
+                    if (lower.includes("sad") || lower.includes("cry")) {
+                        reply = "I hear you 💙 It is okay to feel down. Try listening to some soothing Acoustic Chill or Melancholy tunes on your dashboard to help relax! 🎶";
+                    } else if (lower.includes("happy") || lower.includes("good") || lower.includes("great")) {
+                        reply = "That is wonderful! 🎉 Keep up that positive vibe and check out our Upbeat Pop tracks!";
+                    } else if (lower.includes("angry") || lower.includes("mad")) {
+                        reply = "Take a deep breath! 😌 High-Energy Rock or Grunge can help release that frustration. You've got this! ⚡";
+                    } else {
+                        reply = `Thanks for chatting, <b>${currentUsername}</b>! Want me to recommend songs or analyze your current mood?`;
+                    }
+
+                    messagesContainer.insertAdjacentHTML('beforeend', `
+                        <div class="msg-bubble-wrapper msg-received-wrapper">
+                            <div class="msg-bubble msg-received">
+                                <div class="font-semibold text-primary text-xs mb-1">🤖 Mood Assistant</div>
+                                ${reply}
+                                <div class="msg-time">Now</div>
+                            </div>
+                        </div>
+                    `);
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }, 400);
+            } else {
+                // Real user message via API
+                try {
+                    await fetch("/chat/send", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ recipient: currentTarget, message: text })
+                    });
+                    fetchMessages();
+                } catch (err) {
+                    console.error("Error sending message:", err);
+                }
+            }
         }
 
         function escapeHtml(text) {
-            const map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            };
-            return text.replace(/[&<>"']/g, m => map[m]);
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
         }
 
-        function showError(msg) {
-            const errorDiv = document.createElement('div');
-            errorDiv.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #ff4444; color: white; padding: 15px 20px; border-radius: 8px; z-index: 9999; animation: slideIn 0.3s ease-out;';
-            errorDiv.textContent = msg;
-            document.body.appendChild(errorDiv);
-            setTimeout(() => errorDiv.remove(), 3000);
+        function insertEmoji(emoji) {
+            chatInput.value += emoji;
+            chatInput.focus();
         }
 
-        // Auto-expand textarea
-        messageInput.addEventListener('input', () => {
-            messageInput.style.height = 'auto';
-            messageInput.style.height = Math.min(messageInput.scrollHeight, 100) + 'px';
-        });
+        // Periodic refresh of messages and users
+        function startAutoRefresh() {
+            refreshTimer = setInterval(() => {
+                fetchMessages();
+                loadUsers();
+            }, 5000);
+        }
 
-        // Cleanup on page unload
-        window.addEventListener('beforeunload', () => {
-            if (messageRefreshInterval) clearInterval(messageRefreshInterval);
+        // Init
+        loadUsers();
+        startAutoRefresh();
+
+        // Enter key to send
+        chatInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") sendMessage();
         });
+        document.getElementById("sendBtn").addEventListener("click", sendMessage);
     </script>
 </body>
 </html>
