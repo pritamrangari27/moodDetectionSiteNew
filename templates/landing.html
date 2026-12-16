@@ -13,7 +13,7 @@
 
     <!-- Sign In Modal -->
     <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm p-6 shadow-2xl relative" onclick="event.stopPropagation()">
+        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl relative" onclick="event.stopPropagation()">
             <button type="button" onclick="closeAuthModals()" aria-label="Close" class="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-textMuted hover:bg-slate-100 hover:text-textMain">
                 <i class="fas fa-times"></i>
             </button>
@@ -60,7 +60,7 @@
 
     <!-- Register Modal -->
     <div id="registerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 shadow-2xl relative" onclick="event.stopPropagation()">
+        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl relative" onclick="event.stopPropagation()">
             <button type="button" onclick="closeAuthModals()" aria-label="Close" class="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-textMuted hover:bg-slate-100 hover:text-textMain">
                 <i class="fas fa-times"></i>
             </button>
@@ -173,79 +173,79 @@
 <body class="font-sans bg-background text-textMain min-h-screen flex flex-col" style="background-image: radial-gradient(at 0% 0%, rgba(67, 56, 202, 0.08) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.07) 0px, transparent 50%);">
 
     <!-- Navbar -->
-    <nav class="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-4 flex items-center justify-between">
-        <a href="{{ url_for('root') }}" class="flex items-center gap-2.5 no-underline">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-sm" style="background: linear-gradient(135deg, #4338CA, #0EA5E9);">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <nav class="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-3 sm:py-4 flex items-center justify-between gap-2">
+        <a href="{{ url_for('root') }}" class="flex items-center gap-2 sm:gap-2.5 no-underline">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white shadow-sm flex-shrink-0" style="background: linear-gradient(135deg, #4338CA, #0EA5E9);">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
                     <path d="M8.5 13.8c1 1.3 2.2 1.9 3.5 1.9s2.5-.6 3.5-1.9"/>
                     <circle cx="9.5" cy="9.5" r="1" fill="currentColor" stroke="none"/>
                     <circle cx="14.5" cy="9.5" r="1" fill="currentColor" stroke="none"/>
                 </svg>
             </div>
-            <span class="font-display text-xl font-bold text-textMain tracking-tight">Mood<span class="text-primary">AI</span></span>
+            <span class="font-display text-lg sm:text-xl font-bold text-textMain tracking-tight">Mood<span class="text-primary">AI</span></span>
         </a>
 
-        <div class="flex items-center gap-2.5">
-            <button type="button" onclick="openAuthModal('login')" class="px-4 py-2 text-sm font-semibold text-textMain bg-white border border-slate-200 rounded-xl hover:border-primary hover:text-primary transition-all shadow-sm">
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="openAuthModal('login')" class="px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold text-textMain bg-white border border-slate-200 rounded-xl hover:border-primary hover:text-primary transition-all shadow-sm">
                 Login
             </button>
-            <button type="button" onclick="openAuthModal('register')" class="px-4 py-2 text-sm font-semibold text-white rounded-xl shadow-md hover:opacity-95 transition-all" style="background: linear-gradient(135deg, #4338CA, #0EA5E9);">
+            <button type="button" onclick="openAuthModal('register')" class="px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold text-white rounded-xl shadow-md hover:opacity-95 transition-all" style="background: linear-gradient(135deg, #4338CA, #0EA5E9);">
                 Register
             </button>
         </div>
     </nav>
 
     <!-- Main Hero -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-3 sm:pt-5 pb-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-2 sm:pt-5 pb-6 sm:pb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
 
             <!-- Left: Hero Copy & CTAs -->
-            <div class="lg:col-span-6 space-y-5">
+            <div class="lg:col-span-6 space-y-4 sm:space-y-5">
                 <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs font-semibold text-primary">
                     <span class="w-2 h-2 rounded-full bg-emerald animate-pulse"></span>
                     <span>Know Your Mood</span>
                 </div>
 
-                <h1 class="font-display text-4xl sm:text-5xl font-bold text-textMain leading-tight tracking-tight">
+                <h1 class="font-display text-3xl sm:text-5xl font-bold text-textMain leading-tight tracking-tight">
                     Your Face Sets the <span style="background: linear-gradient(135deg, #4338CA, #0EA5E9); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Bollywood Playlist.</span>
                 </h1>
 
-                <p class="text-base text-textMuted leading-relaxed max-w-xl">
+                <p class="text-sm sm:text-base text-textMuted leading-relaxed max-w-xl">
                     MoodAI reads your facial expression directly in the browser, pairs it with curated Bollywood tracks on Spotify, logs your mood history, and lets you chat with friends in real time.
                 </p>
 
-                <div class="flex flex-col sm:flex-row gap-3 pt-1">
-                    <button type="button" onclick="openAuthModal('register')" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white rounded-xl shadow-lg hover:opacity-95 transition-all" style="background: linear-gradient(135deg, #4338CA 0%, #6366F1 55%, #0EA5E9 100%);">
+                <div class="grid grid-cols-2 sm:flex sm:flex-row gap-2.5 sm:gap-3 pt-1">
+                    <button type="button" onclick="openAuthModal('register')" class="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 text-sm font-semibold text-white rounded-xl shadow-lg hover:opacity-95 transition-all" style="background: linear-gradient(135deg, #4338CA 0%, #6366F1 55%, #0EA5E9 100%);">
                         <i class="fas fa-user-plus"></i>
                         <span>Register</span>
                     </button>
-                    <button type="button" onclick="openAuthModal('login')" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-textMain bg-white border border-slate-200 rounded-xl hover:border-primary hover:text-primary transition-all shadow-sm">
+                    <button type="button" onclick="openAuthModal('login')" class="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 text-sm font-semibold text-textMain bg-white border border-slate-200 rounded-xl hover:border-primary hover:text-primary transition-all shadow-sm">
                         <i class="fas fa-right-to-bracket"></i>
                         <span>Login</span>
                     </button>
                 </div>
 
                 <!-- Feature Highlights -->
-                <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-200/80">
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-3 sm:pt-4 border-t border-slate-200/80">
                     <div>
-                        <p class="font-display font-bold text-sm text-textMain">7 Emotions</p>
-                        <p class="text-xs text-textMuted">Happy, Sad, Angry &amp; more</p>
+                        <p class="font-display font-bold text-xs sm:text-sm text-textMain">7 Emotions</p>
+                        <p class="text-[11px] sm:text-xs text-textMuted">Happy, Sad &amp; more</p>
                     </div>
                     <div>
-                        <p class="font-display font-bold text-sm text-textMain">Bollywood Sync</p>
-                        <p class="text-xs text-textMuted">Instant Spotify embeds</p>
+                        <p class="font-display font-bold text-xs sm:text-sm text-textMain">Bollywood</p>
+                        <p class="text-[11px] sm:text-xs text-textMuted">Instant Spotify sync</p>
                     </div>
                     <div>
-                        <p class="font-display font-bold text-sm text-textMain">Live Chat</p>
-                        <p class="text-xs text-textMuted">Online &amp; Last Seen</p>
+                        <p class="font-display font-bold text-xs sm:text-sm text-textMain">Live Chat</p>
+                        <p class="text-[11px] sm:text-xs text-textMuted">Online &amp; Last Seen</p>
                     </div>
                 </div>
             </div>
 
             <!-- Right: Interactive Mood Preview Card -->
             <div class="lg:col-span-6">
-                <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xl">
                     <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-wider text-primary">Interactive Demo</p>
@@ -286,17 +286,17 @@
                     </div>
 
                     <!-- Matched Bollywood Track Card -->
-                    <div class="rounded-xl p-3.5 bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                    <div class="rounded-xl p-3 sm:p-3.5 bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
                         <div class="flex items-center gap-3 overflow-hidden">
                             <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white flex-shrink-0" style="background: linear-gradient(135deg, #10B981, #0EA5E9);">
                                 <i class="fas fa-music"></i>
                             </div>
                             <div class="overflow-hidden">
-                                <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Matched Bollywood Track</p>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Matched Bollywood Track</p>
                                 <p class="font-semibold text-sm text-textMain truncate" id="demo-song">Kar Gayi Chull — Badshah, Fazilpuria</p>
                             </div>
                         </div>
-                        <button type="button" onclick="openAuthModal('register')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-primary bg-indigo-50 hover:bg-indigo-100 whitespace-nowrap transition-colors">
+                        <button type="button" onclick="openAuthModal('register')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-primary bg-indigo-50 hover:bg-indigo-100 whitespace-nowrap transition-colors self-start sm:self-center">
                             Try Live →
                         </button>
                     </div>
@@ -311,7 +311,7 @@
 
     <!-- Sign In Modal -->
     <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm p-6 shadow-2xl relative" onclick="event.stopPropagation()">
+        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl relative" onclick="event.stopPropagation()">
             <button type="button" onclick="closeAuthModals()" aria-label="Close" class="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-textMuted hover:bg-slate-100 hover:text-textMain">
                 <i class="fas fa-times"></i>
             </button>
@@ -358,7 +358,7 @@
 
     <!-- Register Modal -->
     <div id="registerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 shadow-2xl relative" onclick="event.stopPropagation()">
+        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl relative" onclick="event.stopPropagation()">
             <button type="button" onclick="closeAuthModals()" aria-label="Close" class="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-textMuted hover:bg-slate-100 hover:text-textMain">
                 <i class="fas fa-times"></i>
             </button>
