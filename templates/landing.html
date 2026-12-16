@@ -33,7 +33,7 @@
 <body class="font-sans bg-background text-textMain min-h-screen flex flex-col" style="background-image: radial-gradient(at 0% 0%, rgba(67, 56, 202, 0.08) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.07) 0px, transparent 50%);">
 
     <!-- Navbar -->
-    <nav class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+    <nav class="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-4 flex items-center justify-between">
         <a href="{{ url_for('root') }}" class="flex items-center gap-2.5 no-underline">
             <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-sm" style="background: linear-gradient(135deg, #4338CA, #0EA5E9);">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -57,8 +57,8 @@
     </nav>
 
     <!-- Main Hero -->
-    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-4 sm:py-6 flex flex-col justify-between gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center my-auto">
 
             <!-- Left: Hero Copy & CTAs -->
             <div class="lg:col-span-6 space-y-5">
@@ -163,6 +163,37 @@
                 </div>
             </div>
 
+        </div>
+
+        <!-- Bottom Feature Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pb-2">
+            <div class="bg-white/80 border border-slate-200 rounded-2xl p-4 flex items-start gap-3 shadow-sm">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-primary bg-indigo-50 flex-shrink-0">
+                    <i class="fas fa-shield-halved text-sm"></i>
+                </div>
+                <div>
+                    <h3 class="font-display font-bold text-sm text-textMain">1. Private Browser AI</h3>
+                    <p class="text-xs text-textMuted mt-0.5">MediaPipe runs locally in your browser—instant detection with zero upload lag.</p>
+                </div>
+            </div>
+            <div class="bg-white/80 border border-slate-200 rounded-2xl p-4 flex items-start gap-3 shadow-sm">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-emerald-600 bg-emerald-50 flex-shrink-0">
+                    <i class="fas fa-music text-sm"></i>
+                </div>
+                <div>
+                    <h3 class="font-display font-bold text-sm text-textMain">2. Bollywood Spotify Sync</h3>
+                    <p class="text-xs text-textMuted mt-0.5">Every detected mood queues 5 playable Bollywood tracks tailored to your vibe.</p>
+                </div>
+            </div>
+            <div class="bg-white/80 border border-slate-200 rounded-2xl p-4 flex items-start gap-3 shadow-sm">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sky-600 bg-sky-50 flex-shrink-0">
+                    <i class="fas fa-comments text-sm"></i>
+                </div>
+                <div>
+                    <h3 class="font-display font-bold text-sm text-textMain">3. Live User Chat</h3>
+                    <p class="text-xs text-textMuted mt-0.5">See who is online or their last seen time and chat with friends in real time.</p>
+                </div>
+            </div>
         </div>
     </main>
 
