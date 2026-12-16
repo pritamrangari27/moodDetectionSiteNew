@@ -135,7 +135,7 @@
             .main-wrapper {
                 margin-left: 0 !important;
                 padding: 0.65rem 0.85rem !important;
-                padding-bottom: 70px !important;
+                padding-bottom: 76px !important;
                 min-height: 0 !important;
                 height: 100dvh !important;
                 overflow: hidden !important;
@@ -312,7 +312,7 @@
             bottom: 0;
             left: 0;
             right: 0;
-            height: 66px;
+            height: 60px;
             background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
@@ -714,8 +714,8 @@
                 </div>
 
                 <!-- Active Conversation Column -->
-                <div id="chat-thread-col" class="col-12 col-md-8 d-none d-md-flex flex-column h-100 bg-white" style="min-height: 0;">
-                    <div class="d-flex justify-content-between align-items-center px-3 px-md-4 py-3 border-bottom" style="border-color: var(--card-border) !important;">
+                <div id="chat-thread-col" class="col-12 col-md-8 d-none d-md-flex flex-column bg-white" style="height: 100%; max-height: 100%; min-height: 0;">
+                    <div class="d-flex justify-content-between align-items-center px-3 px-md-4 py-2 py-md-3 border-bottom flex-shrink-0" style="border-color: var(--card-border) !important;">
                         <div class="d-flex align-items-center gap-3">
                             <button id="chatBackBtn" class="btn btn-sm bg-light border d-md-none" style="width: 34px; height: 34px; border-radius: 10px;">
                                 <i class="fas fa-arrow-left"></i>
@@ -743,7 +743,7 @@
                         </div>
                     </div>
 
-                    <div class="p-3 bg-white border-top flex-shrink-0" style="border-color: var(--card-border) !important;">
+                    <div class="p-2 p-md-3 bg-white border-top flex-shrink-0" style="border-color: var(--card-border) !important;">
                         <form id="chatForm" class="d-flex align-items-center gap-2 p-1 ps-3" style="background: #F8FAFC; border: 1px solid var(--card-border); border-radius: 14px;">
                             <input type="text" id="chatInput" class="form-control border-0 bg-transparent shadow-none px-0" placeholder="Write a message..." autocomplete="off" disabled>
                             <button type="submit" id="chatSendBtn" class="btn btn-gradient px-3 py-2 text-nowrap d-flex align-items-center gap-1" disabled style="border-radius: 10px;">
