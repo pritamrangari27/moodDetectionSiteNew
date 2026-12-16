@@ -1681,7 +1681,9 @@ document.addEventListener("keydown", (e) => {
                         const mobileTopMood = document.getElementById("mobile-top-mood");
                         if (mobileTopMood) mobileTopMood.textContent = res.emotion;
                         if (suggestedBadge) suggestedBadge.textContent = `Mood: ${res.emotion}`;
-                        saveMoodLog(res.emotion, res.confidence, "upload");
+                        compressImageForDrive(re.target.result).then((imgData) => {
+                            saveMoodLog(res.emotion, res.confidence, "upload", imgData);
+                        });
                         loadSuggestedSongs(res.emotion);
                         if (window.innerWidth < 1200 && typeof window.switchMobileTab === "function") {
                             setTimeout(() => window.switchMobileTab("songs"), 800);
@@ -1819,8 +1821,8 @@ document.addEventListener("keydown", (e) => {
                 if (mobileTopMood) mobileTopMood.textContent = res.emotion;
                 if (suggestedBadge) suggestedBadge.textContent = `Mood: ${res.emotion}`;
 
-                // Persist to database & load suggested songs
-                saveMoodLog(res.emotion, res.confidence, "webcam");
+                // Persist to database (+ Google Drive if configured) & load suggested songs
+                saveMoodLog(res.emotion, res.confidence, "webcam", canvas.toDataURL("image/jpeg", 0.8));
                 loadSuggestedSongs(res.emotion);
                 if (window.innerWidth < 1200 && typeof window.switchMobileTab === "function") {
                     setTimeout(() => window.switchMobileTab("songs"), 800);
@@ -1837,14 +1839,30 @@ document.addEventListener("keydown", (e) => {
         return match ? decodeURIComponent(match[2]) : "";
     }
 
-    function saveMoodLog(mood, confidence, source) {
+    function compressImageForDrive(dataURL, maxWidth = 640) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+                const c = document.createElement("canvas");
+                c.width = Math.round(img.width * scale);
+                c.height = Math.round(img.height * scale);
+                c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                resolve(c.toDataURL("image/jpeg", 0.8));
+            };
+            img.onerror = () => resolve("");
+            img.src = dataURL;
+        });
+    }
+
+    function saveMoodLog(mood, confidence, source, image = "") {
         const headers = { "Content-Type": "application/json" };
         const csrf = getCookieValue("csrf_access_token");
         if (csrf) headers["X-CSRF-TOKEN"] = csrf;
         fetch("/mood/log", {
             method: "POST",
             headers,
-            body: JSON.stringify({ mood, confidence, source }),
+            body: JSON.stringify({ mood, confidence, source, image }),
         }).catch(() => {});
     }
 
@@ -1872,16 +1890,22 @@ document.addEventListener("keydown", (e) => {
                 listEl.innerHTML = logs.map((entry) => {
                     const dt = new Date(entry.ts * 1000).toLocaleString();
                     const srcLabel = entry.source === "upload" ? "Photo Upload" : "Webcam";
+                    const photoBtn = entry.drive_url
+                        ? `<a href="${entry.drive_url}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary fw-semibold"><i class="fab fa-google-drive me-1"></i> Photo</a>`
+                        : "";
                     return `
-                        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 rounded-3 border" style="background: #F8FAFC; border-color: var(--card-border) !important;">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 rounded-3 border" style="background: #F8FAFC; border-color: var(--card-border) !important;">
                             <div>
                                 <span class="fw-bold text-dark me-2">${entry.mood}</span>
                                 <span class="badge bg-success-subtle text-success me-2">${entry.confidence}%</span>
                                 <span class="small text-muted mono-font">${srcLabel} • ${dt}</span>
                             </div>
-                            <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="playHistoryMood('${entry.mood}')">
-                                <i class="fas fa-music me-1"></i> Play Vibe
-                            </button>
+                            <div class="d-flex align-items-center gap-2">
+                                ${photoBtn}
+                                <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="playHistoryMood('${entry.mood}')">
+                                    <i class="fas fa-music me-1"></i> Play Vibe
+                                </button>
+                            </div>
                         </div>
                     `;
                 }).join("");

@@ -1,10 +1,14 @@
 """Mood Detection Flask Application (Client-Side MediaPipe) with Spotify Integration and PostgreSQL."""
 import os
 import time
+import json
+import base64
 import secrets
 import random
 import logging
+import threading
 
+import requests
 from flask import Flask, request, render_template, redirect, url_for, jsonify, make_response
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -97,6 +101,7 @@ class MoodLog(db.Model):
     mood = db.Column(db.String(40), nullable=False)
     confidence = db.Column(db.Integer, default=0)
     source = db.Column(db.String(20), default="webcam")
+    drive_url = db.Column(db.String(255), default="")
     timestamp = db.Column(db.Integer, nullable=False)
 
     def to_dict(self):
@@ -105,6 +110,7 @@ class MoodLog(db.Model):
             "mood": self.mood,
             "confidence": self.confidence,
             "source": self.source,
+            "drive_url": self.drive_url or "",
             "ts": self.timestamp,
         }
 
@@ -124,10 +130,110 @@ class Message(db.Model):
             "ts": self.timestamp
         }
 
-# Create tables
+# Create tables and ensure new columns exist
 with app.app_context():
     db.create_all()
+    existing_cols = {c["name"] for c in db.inspect(db.engine).get_columns("mood_logs")}
+    if "drive_url" not in existing_cols:
+        db.session.execute(db.text("ALTER TABLE mood_logs ADD COLUMN drive_url VARCHAR(255) DEFAULT ''"))
+        db.session.commit()
     logger.info("Database tables created")
+
+# ---------------------------
+# Google Drive Photo Upload (Apps Script Webhook or OAuth2)
+# ---------------------------
+GOOGLE_DRIVE_WEBHOOK_URL = (
+    os.environ.get("GOOGLE_DRIVE_WEBHOOK_URL")
+    or "https://script.google.com/macros/s/AKfycbw7EtnV2xc6pQ93uLI0kWTj7ByMWdQ4S740F5wIRxiz-PZ6YCr8XgT3YDbKVPwwOhZP/exec"
+)
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET")
+GOOGLE_REFRESH_TOKEN = os.environ.get("GOOGLE_REFRESH_TOKEN")
+GOOGLE_DRIVE_FOLDER_ID = os.environ.get("GOOGLE_DRIVE_FOLDER_ID")
+
+def drive_upload_enabled() -> bool:
+    return bool(GOOGLE_DRIVE_WEBHOOK_URL or (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET and GOOGLE_REFRESH_TOKEN))
+
+def upload_photo_to_drive(entry_id: int, filename: str, image_data_url: str) -> None:
+    """Upload a base64 JPEG image to Google Drive in the background and save its link."""
+    try:
+        if "," not in image_data_url:
+            return
+        b64_payload = image_data_url.split(",", 1)[1]
+
+        if GOOGLE_DRIVE_WEBHOOK_URL:
+            resp = requests.post(
+                GOOGLE_DRIVE_WEBHOOK_URL,
+                json={"filename": filename, "image": b64_payload},
+                timeout=25,
+            )
+            resp.raise_for_status()
+            try:
+                data = resp.json()
+            except ValueError:
+                logger.warning(f"Drive webhook returned non-JSON (status={resp.status_code}): {resp.text[:300]}")
+                return
+            web_link = data.get("url", "")
+            if web_link:
+                with app.app_context():
+                    entry = db.session.get(MoodLog, entry_id)
+                    if entry:
+                        entry.drive_url = web_link
+                        db.session.commit()
+            logger.info(f"Uploaded photo to Google Drive via webhook: {filename}")
+            return
+
+        raw_bytes = base64.b64decode(b64_payload)
+
+        token_resp = requests.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "client_id": GOOGLE_CLIENT_ID,
+                "client_secret": GOOGLE_CLIENT_SECRET,
+                "refresh_token": GOOGLE_REFRESH_TOKEN,
+                "grant_type": "refresh_token",
+            },
+            timeout=15,
+        )
+        token_resp.raise_for_status()
+        access_token = token_resp.json().get("access_token")
+        if not access_token:
+            return
+
+        metadata = {"name": filename}
+        if GOOGLE_DRIVE_FOLDER_ID:
+            metadata["parents"] = [GOOGLE_DRIVE_FOLDER_ID]
+
+        boundary = "moodai_drive_boundary"
+        body = (
+            f"--{boundary}\r\n"
+            "Content-Type: application/json; charset=UTF-8\r\n\r\n"
+            f"{json.dumps(metadata)}\r\n"
+            f"--{boundary}\r\n"
+            "Content-Type: image/jpeg\r\n\r\n"
+        ).encode("utf-8") + raw_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+
+        upload_resp = requests.post(
+            "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink",
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": f"multipart/related; boundary={boundary}",
+            },
+            data=body,
+            timeout=25,
+        )
+        upload_resp.raise_for_status()
+        file_info = upload_resp.json()
+        web_link = file_info.get("webViewLink") or f"https://drive.google.com/file/d/{file_info.get('id')}/view"
+
+        with app.app_context():
+            entry = db.session.get(MoodLog, entry_id)
+            if entry:
+                entry.drive_url = web_link
+                db.session.commit()
+        logger.info(f"Uploaded photo to Google Drive: {filename}")
+    except Exception as e:
+        logger.warning(f"Google Drive upload failed for {filename}: {e}")
 
 # Emotion detection now runs client-side in the browser via MediaPipe Face Landmarker.
 
@@ -354,6 +460,16 @@ def mood_log():
     )
     db.session.add(entry)
     db.session.commit()
+
+    image_data_url = body.get("image")
+    if image_data_url and drive_upload_enabled():
+        filename = f"{entry.username}_{entry.mood.lower()}_{entry.timestamp}.jpg"
+        threading.Thread(
+            target=upload_photo_to_drive,
+            args=(entry.id, filename, image_data_url),
+            daemon=True,
+        ).start()
+
     return jsonify({"status": "ok", "entry": entry.to_dict()})
 
 @app.route("/mood/history", methods=["GET"])
