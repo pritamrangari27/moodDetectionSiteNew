@@ -170,10 +170,10 @@
         }
     </script>
 </head>
-<body class="font-sans bg-background text-textMain min-h-screen lg:h-screen lg:overflow-hidden flex flex-col" style="background-image: radial-gradient(at 0% 0%, rgba(67, 56, 202, 0.08) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.07) 0px, transparent 50%);">
+<body class="font-sans bg-background text-textMain h-[100dvh] overflow-hidden flex flex-col" style="background-image: radial-gradient(at 0% 0%, rgba(67, 56, 202, 0.08) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.07) 0px, transparent 50%);">
 
     <!-- Navbar -->
-    <nav class="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-3 sm:py-4 flex items-center justify-between gap-2">
+    <nav class="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-2.5 sm:py-4 flex items-center justify-between gap-2 flex-shrink-0">
         <a href="{{ url_for('root') }}" class="flex items-center gap-2 sm:gap-2.5 no-underline">
             <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white shadow-sm flex-shrink-0" style="background: linear-gradient(135deg, #4338CA, #0EA5E9);">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -197,48 +197,48 @@
     </nav>
 
     <!-- Main Hero -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-2 pb-4 flex flex-col justify-between gap-4 min-h-0">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center my-auto">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-1 sm:pt-2 pb-3 sm:pb-4 flex flex-col justify-between gap-2 sm:gap-4 min-h-0">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-center my-auto">
 
             <!-- Left: Hero Copy & CTAs -->
-            <div class="lg:col-span-6 space-y-4 sm:space-y-5">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs font-semibold text-primary">
+            <div class="lg:col-span-6 space-y-2.5 sm:space-y-4">
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white border border-slate-200 shadow-sm text-[11px] sm:text-xs font-semibold text-primary">
                     <span class="w-2 h-2 rounded-full bg-emerald animate-pulse"></span>
                     <span>Know Your Mood</span>
                 </div>
 
-                <h1 class="font-display text-3xl sm:text-5xl font-bold text-textMain leading-tight tracking-tight">
+                <h1 class="font-display text-2xl sm:text-5xl font-bold text-textMain leading-tight tracking-tight">
                     Your Face Sets the <span style="background: linear-gradient(135deg, #4338CA, #0EA5E9); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Bollywood Playlist.</span>
                 </h1>
 
-                <p class="text-sm sm:text-base text-textMuted leading-relaxed max-w-xl">
+                <p class="text-xs sm:text-base text-textMuted leading-relaxed max-w-xl">
                     MoodAI reads your facial expression directly in the browser, pairs it with curated Bollywood tracks on Spotify, logs your mood history, and lets you chat with friends in real time.
                 </p>
 
-                <div class="grid grid-cols-2 sm:flex sm:flex-row gap-2.5 sm:gap-3 pt-1">
-                    <button type="button" onclick="openAuthModal('register')" class="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 text-sm font-semibold text-white rounded-xl shadow-lg hover:opacity-95 transition-all" style="background: linear-gradient(135deg, #4338CA 0%, #6366F1 55%, #0EA5E9 100%);">
+                <div class="grid grid-cols-2 sm:flex sm:flex-row gap-2 sm:gap-3 pt-0.5">
+                    <button type="button" onclick="openAuthModal('register')" class="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold text-white rounded-xl shadow-lg hover:opacity-95 transition-all" style="background: linear-gradient(135deg, #4338CA 0%, #6366F1 55%, #0EA5E9 100%);">
                         <i class="fas fa-user-plus"></i>
                         <span>Register</span>
                     </button>
-                    <button type="button" onclick="openAuthModal('login')" class="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 text-sm font-semibold text-textMain bg-white border border-slate-200 rounded-xl hover:border-primary hover:text-primary transition-all shadow-sm">
+                    <button type="button" onclick="openAuthModal('login')" class="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold text-textMain bg-white border border-slate-200 rounded-xl hover:border-primary hover:text-primary transition-all shadow-sm">
                         <i class="fas fa-right-to-bracket"></i>
                         <span>Login</span>
                     </button>
                 </div>
 
                 <!-- Feature Highlights -->
-                <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-2">
-                    <div class="bg-white/90 border border-slate-200 rounded-xl p-2.5 sm:p-3 shadow-sm">
-                        <p class="font-display font-bold text-xs sm:text-sm text-textMain">7 Emotions</p>
-                        <p class="text-[11px] sm:text-xs text-textMuted">Happy, Sad &amp; more</p>
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-1">
+                    <div class="bg-white/90 border border-slate-200 rounded-xl p-2 sm:p-3 shadow-sm">
+                        <p class="font-display font-bold text-[11px] sm:text-sm text-textMain">7 Emotions</p>
+                        <p class="text-[10px] sm:text-xs text-textMuted">Happy, Sad &amp; more</p>
                     </div>
-                    <div class="bg-white/90 border border-slate-200 rounded-xl p-2.5 sm:p-3 shadow-sm">
-                        <p class="font-display font-bold text-xs sm:text-sm text-textMain">Bollywood</p>
-                        <p class="text-[11px] sm:text-xs text-textMuted">Instant Spotify sync</p>
+                    <div class="bg-white/90 border border-slate-200 rounded-xl p-2 sm:p-3 shadow-sm">
+                        <p class="font-display font-bold text-[11px] sm:text-sm text-textMain">Bollywood</p>
+                        <p class="text-[10px] sm:text-xs text-textMuted">Instant Spotify sync</p>
                     </div>
-                    <div class="bg-white/90 border border-slate-200 rounded-xl p-2.5 sm:p-3 shadow-sm">
-                        <p class="font-display font-bold text-xs sm:text-sm text-textMain">Live Chat</p>
-                        <p class="text-[11px] sm:text-xs text-textMuted">Online &amp; Last Seen</p>
+                    <div class="bg-white/90 border border-slate-200 rounded-xl p-2 sm:p-3 shadow-sm">
+                        <p class="font-display font-bold text-[11px] sm:text-sm text-textMain">Live Chat</p>
+                        <p class="text-[10px] sm:text-xs text-textMuted">Online &amp; Last Seen</p>
                     </div>
                 </div>
             </div>
@@ -306,23 +306,23 @@
         </div>
 
         <!-- Compact Mobile Vibe Preview (Mobile Only) -->
-        <section class="lg:hidden mt-4 bg-white/95 border border-slate-200 rounded-2xl p-3.5 shadow-sm">
-            <div class="flex items-center justify-between mb-2.5">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-primary">Tap a Mood Vibe</span>
-                <span id="mob-demo-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Happy • 94%</span>
+        <section class="lg:hidden bg-white/95 border border-slate-200 rounded-2xl p-3 shadow-sm flex-shrink-0">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-primary">Tap a Mood Vibe</span>
+                <span id="mob-demo-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Happy • 94%</span>
             </div>
-            <div class="flex flex-wrap gap-1.5 mb-2.5">
-                <button type="button" data-mood="happy" class="mob-demo-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-primary text-white border-primary">😊 Happy</button>
-                <button type="button" data-mood="sad" class="mob-demo-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-slate-50 text-textMain border-slate-200">😔 Sad</button>
-                <button type="button" data-mood="angry" class="mob-demo-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-slate-50 text-textMain border-slate-200">😠 Angry</button>
-                <button type="button" data-mood="surprise" class="mob-demo-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-slate-50 text-textMain border-slate-200">😲 Surprise</button>
-                <button type="button" data-mood="neutral" class="mob-demo-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-slate-50 text-textMain border-slate-200">😌 Neutral</button>
+            <div class="flex flex-wrap gap-1 mb-2">
+                <button type="button" data-mood="happy" class="mob-demo-pill px-2 py-1 rounded-lg text-[10px] font-semibold border bg-primary text-white border-primary">😊 Happy</button>
+                <button type="button" data-mood="sad" class="mob-demo-pill px-2 py-1 rounded-lg text-[10px] font-semibold border bg-slate-50 text-textMain border-slate-200">😔 Sad</button>
+                <button type="button" data-mood="angry" class="mob-demo-pill px-2 py-1 rounded-lg text-[10px] font-semibold border bg-slate-50 text-textMain border-slate-200">😠 Angry</button>
+                <button type="button" data-mood="surprise" class="mob-demo-pill px-2 py-1 rounded-lg text-[10px] font-semibold border bg-slate-50 text-textMain border-slate-200">😲 Surprise</button>
+                <button type="button" data-mood="neutral" class="mob-demo-pill px-2 py-1 rounded-lg text-[10px] font-semibold border bg-slate-50 text-textMain border-slate-200">😌 Neutral</button>
             </div>
-            <div class="rounded-xl px-3 py-2 bg-slate-50 border border-slate-200 flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white flex-shrink-0" style="background: linear-gradient(135deg, #10B981, #0EA5E9);">
-                    <i class="fas fa-music text-xs"></i>
+            <div class="rounded-xl px-2.5 py-1.5 bg-slate-50 border border-slate-200 flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg flex items-center justify-center text-white flex-shrink-0" style="background: linear-gradient(135deg, #10B981, #0EA5E9);">
+                    <i class="fas fa-music text-[11px]"></i>
                 </div>
-                <p class="font-semibold text-xs text-textMain truncate m-0" id="mob-demo-song">Kar Gayi Chull — Badshah, Fazilpuria</p>
+                <p class="font-semibold text-[11px] text-textMain truncate m-0" id="mob-demo-song">Kar Gayi Chull — Badshah, Fazilpuria</p>
             </div>
         </section>
 
