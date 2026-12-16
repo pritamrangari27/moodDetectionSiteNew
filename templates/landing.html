@@ -197,7 +197,7 @@
     </nav>
 
     <!-- Main Hero -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-0 sm:pt-2 pb-2 sm:pb-4 flex flex-col justify-start lg:justify-between gap-1.5 sm:gap-4 min-h-0">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-0 sm:pt-2 pb-3 sm:pb-4 flex flex-col justify-between gap-2 sm:gap-4 min-h-0">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 lg:gap-10 items-center lg:my-auto">
 
             <!-- Left: Hero Copy & CTAs -->
@@ -311,18 +311,41 @@
                 <span class="text-[10px] font-bold uppercase tracking-wider text-primary">Tap a Mood Vibe</span>
                 <span id="mob-demo-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Happy • 94%</span>
             </div>
-            <div class="flex flex-wrap gap-1 mb-2">
+            <div class="flex flex-wrap gap-1 mb-2.5">
                 <button type="button" data-mood="happy" class="mob-demo-pill px-2 py-1 rounded-lg text-[10px] font-semibold border bg-primary text-white border-primary">😊 Happy</button>
                 <button type="button" data-mood="sad" class="mob-demo-pill px-2 py-1 rounded-lg text-[10px] font-semibold border bg-slate-50 text-textMain border-slate-200">😔 Sad</button>
                 <button type="button" data-mood="angry" class="mob-demo-pill px-2 py-1 rounded-lg text-[10px] font-semibold border bg-slate-50 text-textMain border-slate-200">😠 Angry</button>
                 <button type="button" data-mood="surprise" class="mob-demo-pill px-2 py-1 rounded-lg text-[10px] font-semibold border bg-slate-50 text-textMain border-slate-200">😲 Surprise</button>
                 <button type="button" data-mood="neutral" class="mob-demo-pill px-2 py-1 rounded-lg text-[10px] font-semibold border bg-slate-50 text-textMain border-slate-200">😌 Neutral</button>
             </div>
-            <div class="rounded-xl px-2.5 py-1.5 bg-slate-50 border border-slate-200 flex items-center gap-2">
-                <div class="w-7 h-7 rounded-lg flex items-center justify-center text-white flex-shrink-0" style="background: linear-gradient(135deg, #10B981, #0EA5E9);">
-                    <i class="fas fa-music text-[11px]"></i>
+            <div class="rounded-xl p-2.5 mb-2.5 text-white" style="background: #090D16; border: 1px solid #1E293B;">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-mono text-[9px] text-slate-400">MEDIAPIPE BLENDSHAPES</span>
+                    <span id="mob-demo-signal" class="font-mono text-[9px] text-sky-400">mouthSmile: 0.86</span>
                 </div>
-                <p class="font-semibold text-[11px] text-textMain truncate m-0" id="mob-demo-song">Kar Gayi Chull — Badshah, Fazilpuria</p>
+                <div class="flex items-center gap-2.5">
+                    <div id="mob-demo-emoji" class="w-8 h-8 rounded-lg flex items-center justify-center text-base bg-white/10 flex-shrink-0">😊</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between text-[10px] mb-1">
+                            <span class="font-semibold" id="mob-demo-label">Detected: Happy</span>
+                            <span class="font-mono text-emerald-400" id="mob-demo-conf">94%</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                            <div id="mob-demo-bar" class="h-full rounded-full transition-all duration-300" style="width: 94%; background: linear-gradient(90deg, #4338CA, #10B981);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="rounded-xl px-2.5 py-2 bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-7 h-7 rounded-lg flex items-center justify-center text-white flex-shrink-0" style="background: linear-gradient(135deg, #10B981, #0EA5E9);">
+                        <i class="fas fa-music text-[11px]"></i>
+                    </div>
+                    <p class="font-semibold text-[11px] text-textMain truncate m-0" id="mob-demo-song">Kar Gayi Chull — Badshah, Fazilpuria</p>
+                </div>
+                <button type="button" onclick="openAuthModal('register')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold text-primary bg-indigo-50 hover:bg-indigo-100 whitespace-nowrap flex-shrink-0">
+                    Try Live →
+                </button>
             </div>
         </section>
 
@@ -572,12 +595,17 @@
                 const d = DEMO_MOODS[btn.dataset.mood];
                 if (!d) return;
                 document.querySelectorAll(".mob-demo-pill").forEach((b) => {
-                    b.className = "mob-demo-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-slate-50 text-textMain border-slate-200";
+                    b.className = "mob-demo-pill px-2 py-1 rounded-lg text-[10px] font-semibold border bg-slate-50 text-textMain border-slate-200";
                 });
-                btn.className = "mob-demo-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-primary text-white border-primary";
+                btn.className = "mob-demo-pill px-2 py-1 rounded-lg text-[10px] font-semibold border bg-primary text-white border-primary";
                 const badge = document.getElementById("mob-demo-badge");
-                badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${d.badgeClass}`;
+                badge.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold border ${d.badgeClass}`;
                 badge.textContent = `${d.title} • ${d.conf}%`;
+                document.getElementById("mob-demo-emoji").textContent = d.emoji;
+                document.getElementById("mob-demo-signal").textContent = d.signal;
+                document.getElementById("mob-demo-label").textContent = `Detected: ${d.title}`;
+                document.getElementById("mob-demo-conf").textContent = `${d.conf}%`;
+                document.getElementById("mob-demo-bar").style.width = `${d.conf}%`;
                 document.getElementById("mob-demo-song").textContent = d.song;
             });
         });
