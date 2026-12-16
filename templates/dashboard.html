@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mood Detection Dashboard</title>
+    <title>MoodAI</title>
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%231DB954'>😊</text></svg>">
@@ -15,35 +15,28 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     
     <!-- Custom Animations -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
       <style>
         :root {
-            --primary: #4F46E5;
+            --primary: #4338CA;
             --secondary: #6366F1;
-            --accent: #06B6D4;
-            --success: #22C55E;
-            --warning: #F59E0B;
-            --danger: #EF4444;
-            --bg: #F8FAFC;
-            --card-bg: rgba(255, 255, 255, 0.85);
-            --card-border: rgba(226, 232, 240, 0.8);
+            --accent: #0EA5E9;
+            --emerald: #10B981;
+            --success: #16A34A;
+            --warning: #D97706;
+            --danger: #DC2626;
+            --bg: #F3F4F8;
+            --card-bg: #FFFFFF;
+            --card-border: #E5E7EB;
             --text-main: #0F172A;
-            --text-muted: #64748b;
-            --sidebar-width: 260px;
-            --sidebar-collapsed-width: 80px;
-            --border-radius-lg: 18px;
-            --border-radius-md: 14px;
-        }
-
-        [data-theme="dark"] {
-            --bg: #0B0F19;
-            --card-bg: rgba(30, 41, 59, 0.82);
-            --card-border: rgba(51, 65, 85, 0.7);
-            --text-main: #F8FAFC;
-            --text-muted: #94A3B8;
+            --text-muted: #64748B;
+            --sidebar-width: 248px;
+            --sidebar-collapsed-width: 76px;
+            --border-radius-lg: 20px;
+            --border-radius-md: 12px;
         }
 
         * {
@@ -53,39 +46,44 @@
         }
 
         body {
-            font-family: 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg);
             color: var(--text-main);
             overflow-x: hidden;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Ambient Gradient Background */
+        h1, h2, h3, h4, .display-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Subtle Studio Grid Background */
         .bg-ambient {
             position: fixed;
             inset: 0;
             z-index: -10;
-            background: radial-gradient(circle at 15% 15%, rgba(79, 70, 229, 0.08) 0%, transparent 45%),
-                        radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
-                        var(--bg);
-            transition: all 0.5s ease;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(67, 56, 202, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
         }
 
-        /* Glassmorphism Card System */
+        /* Studio Card */
         .saas-card {
             background: var(--card-bg);
             border: 1px solid var(--card-border);
             border-radius: var(--border-radius-lg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 2px 6px -2px rgba(0, 0, 0, 0.02);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 12px 32px -12px rgba(15, 23, 42, 0.06);
+            transition: box-shadow 0.25s ease, border-color 0.25s ease;
         }
 
         .saas-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 16px 32px -4px rgba(79, 70, 229, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
-            border-color: rgba(79, 70, 229, 0.4);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05), 0 20px 40px -16px rgba(67, 56, 202, 0.12);
+            border-color: #D1D5DB;
         }
 
         /* Collapsible Sidebar */
@@ -126,21 +124,77 @@
             font-size: 1.25rem !important;
         }
 
-        @media (max-width: 991.98px) {
-            .sidebar {
-                transform: translateX(-100%);
-                width: var(--sidebar-width) !important;
+        @media (max-width: 1199.98px) {
+            html, body {
+                height: 100dvh;
+                overflow: hidden !important;
             }
-            .sidebar.show {
-                transform: translateX(0);
+            .sidebar {
+                display: none !important;
+            }
+            .main-wrapper {
+                margin-left: 0 !important;
+                padding: 0.65rem 0.85rem !important;
+                padding-bottom: 70px !important;
+                min-height: 0 !important;
+                height: 100dvh !important;
+                overflow: hidden !important;
+                display: flex;
+                flex-direction: column;
+            }
+            #scanner-workspace {
+                flex: 1 1 auto;
+                min-height: 0;
+                margin-bottom: 0 !important;
+            }
+            #scanner-col, #songs-col {
+                height: 100%;
+                min-height: 0;
+            }
+            #scanner-col > .saas-card, #songs-col > .saas-card {
+                overflow-y: auto;
+                min-height: 0;
+            }
+            #history-section {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow-y: auto;
+                margin-bottom: 0 !important;
+            }
+            .mobile-tab-hidden {
+                display: none !important;
             }
         }
 
         .main-wrapper {
             margin-left: var(--sidebar-width);
-            padding: 2.25rem 2.75rem;
+            padding: 1.25rem 1.75rem;
             transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s ease;
             min-height: 100vh;
+        }
+
+        @media (min-width: 1200px) {
+            .main-wrapper {
+                height: 100vh;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+            }
+            #scanner-workspace {
+                flex: 1 1 auto;
+                min-height: 0;
+                margin-bottom: 0 !important;
+            }
+            #scanner-workspace > .col-xl-6 {
+                height: 100%;
+                min-height: 0;
+            }
+            #history-section {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow-y: auto;
+                margin-bottom: 0 !important;
+            }
         }
 
         .main-wrapper.sidebar-collapsed {
@@ -150,7 +204,7 @@
         @media (max-width: 991.98px) {
             .main-wrapper {
                 margin-left: 0 !important;
-                padding: 1.5rem !important;
+                padding: 1rem !important;
             }
         }
 
@@ -206,7 +260,7 @@
         }
 
         .glass-btn {
-            background: rgba(255, 255, 255, 0.7);
+            background: #FFFFFF;
             border: 1px solid var(--card-border);
             color: var(--text-main);
             border-radius: 12px;
@@ -214,14 +268,107 @@
             transition: all 0.2s ease;
         }
 
-        [data-theme="dark"] .glass-btn {
-            background: rgba(30, 41, 59, 0.7);
-        }
-
         .glass-btn:hover {
             border-color: var(--primary);
             color: var(--primary);
-            background: rgba(79, 70, 229, 0.1);
+            background: rgba(67, 56, 202, 0.06);
+        }
+
+        /* Studio Viewfinder Reticle Corners */
+        .studio-viewfinder {
+            background: #090D16;
+            border: 1px solid #1E293B;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 100%;
+            aspect-ratio: 16 / 10;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+        }
+
+        @media (min-width: 1200px) {
+            .studio-viewfinder {
+                aspect-ratio: auto;
+                height: clamp(200px, 37vh, 320px);
+            }
+        }
+
+        /* Mobile Bottom App Bar */
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 66px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--card-border);
+            box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 0.5rem;
+        }
+
+        .mobile-nav-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 6px 4px;
+            border-radius: 10px;
+            transition: color 0.2s ease;
+        }
+
+        .mobile-nav-btn i {
+            font-size: 1.1rem;
+        }
+
+        .mobile-nav-btn.active {
+            color: var(--primary);
+        }
+
+        @media (max-width: 575.98px) {
+            .studio-viewfinder {
+                aspect-ratio: auto;
+                height: clamp(140px, 26dvh, 210px);
+            }
+        }
+
+        .studio-viewfinder::before,
+        .studio-viewfinder::after {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: rgba(129, 140, 248, 0.45);
+            border-style: solid;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .studio-viewfinder::before {
+            top: 12px;
+            left: 12px;
+            border-width: 2px 0 0 2px;
+            border-top-left-radius: 4px;
+        }
+
+        .studio-viewfinder::after {
+            bottom: 12px;
+            right: 12px;
+            border-width: 0 2px 2px 0;
+            border-bottom-right-radius: 4px;
         }
 
         /* Camera Preview Border Animation */
@@ -308,7 +455,7 @@
         }
     </style>
 </head>
-<body class="animate-fade-in">
+<body>
     
     <!-- Ambient Glass Background -->
     <div class="bg-ambient"></div>
@@ -323,8 +470,7 @@
                         <i class="fas fa-layer-group fs-5"></i>
                     </div>
                     <div class="brand-text">
-                        <h1 class="h6 fw-bold m-0" style="letter-spacing: -0.3px;">MoodPulse <span style="color: var(--primary);">AI</span></h1>
-                        <span class="badge rounded-pill mt-1" style="background: rgba(79, 70, 229, 0.12); color: var(--primary); font-size: 0.62rem; border: 1px solid rgba(79, 70, 229, 0.25);">SAAS v3.0</span>
+                        <h1 class="h5 fw-bold m-0" style="letter-spacing: -0.4px;">Mood<span style="color: var(--primary);">AI</span></h1>
                     </div>
                 </div>
                 <button id="sidebarCollapseBtn" class="btn btn-sm d-none d-lg-flex align-items-center justify-content-center text-muted" style="width: 28px; height: 28px; border: 1px solid var(--card-border); border-radius: 8px;">
@@ -334,33 +480,30 @@
 
             <!-- Navigation Sections -->
             <div class="py-3">
-                <p class="section-label px-4 pt-2 pb-1 m-0 text-uppercase fw-bold" style="font-size: 0.68rem; letter-spacing: 1.2px; color: var(--text-muted);">Main Workspace</p>
-                
                 <button id="sidebarDashboard" class="nav-item active">
-                    <i class="fas fa-grid-2 fs-5" style="width: 24px; text-align: center;"></i>
-                    <span class="nav-text">Dashboard</span>
+                    <i class="fas fa-camera-retro fs-6" style="width: 24px; text-align: center;"></i>
+                    <span class="nav-text">Live Scanner</span>
                 </button>
 
-                <p class="section-label px-4 pt-4 pb-1 m-0 text-uppercase fw-bold" style="font-size: 0.68rem; letter-spacing: 1.2px; color: var(--text-muted);">Account</p>
+                <button id="sidebarUpload" class="nav-item mt-1">
+                    <i class="fas fa-image fs-6" style="width: 24px; text-align: center;"></i>
+                    <span class="nav-text">Upload Photo</span>
+                </button>
 
-                <button id="openProfile" class="nav-item">
-                    <i class="fas fa-user-circle fs-5" style="width: 24px; text-align: center;"></i>
+                <button id="sidebarHistory" class="nav-item mt-1">
+                    <i class="fas fa-clock-rotate-left fs-6" style="width: 24px; text-align: center;"></i>
+                    <span class="nav-text">Mood History</span>
+                </button>
+
+                <button id="openProfile" class="nav-item mt-1">
+                    <i class="fas fa-user-circle fs-6" style="width: 24px; text-align: center;"></i>
                     <span class="nav-text">Account Profile</span>
                 </button>
             </div>
         </div>
 
-        <!-- Sidebar Bottom: Theme Toggle & Sign Out -->
+        <!-- Sidebar Bottom: Sign Out -->
         <div class="p-3 border-top" style="border-color: var(--card-border) !important;">
-            <!-- Theme Toggle Switch -->
-            <button id="themeToggleBtn" class="btn w-100 py-2 px-3 mb-3 rounded-3 d-flex align-items-center justify-content-between" style="background: rgba(148, 163, 184, 0.1); border: 1px solid var(--card-border); color: var(--text-main); font-size: 0.82rem; font-weight: 600;">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="fas fa-moon text-indigo" id="themeIcon"></i>
-                    <span class="nav-text" id="themeLabel">Dark Mode</span>
-                </div>
-                <span class="badge rounded-pill bg-secondary-subtle text-secondary nav-text">⌘M</span>
-            </button>
-
             <!-- Sign Out Button -->
             <a href="{{ url_for('logout') }}" class="btn d-flex align-items-center gap-3 px-3 py-2 rounded-3 text-danger w-100 fw-semibold" style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); transition: all 0.2s ease; font-size: 0.88rem; text-decoration: none;">
                 <i class="fas fa-right-from-bracket" style="width: 24px; text-align: center;"></i>
@@ -370,24 +513,33 @@
     </aside>
 
     <!-- Sidebar Backdrop for Mobile -->
-    <div id="sidebarBackdrop" class="position-fixed inset-0 bg-dark bg-opacity-50 z-40 d-none"></div>
-
-    <!-- Mobile Menu Toggle Button -->
-    <button id="mobileMenuToggle" class="btn btn-dark d-lg-none position-fixed top-0 start-0 m-3 z-50 shadow-lg" style="width: 44px; height: 44px; border-radius: 12px; z-index: 60;">
-        <i class="fas fa-bars fs-5"></i>
-    </button>
+    <div id="sidebarBackdrop" class="d-none" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); z-index: 45;"></div>
 
     <!-- Main Content Wrapper -->
     <div id="mainWrapper" class="main-wrapper">
+
+        <!-- Mobile Top App Bar -->
+        <div class="d-flex d-xl-none align-items-center justify-content-between mb-3 px-1">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 34px; height: 34px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white;">
+                    <i class="fas fa-layer-group small"></i>
+                </div>
+                <span class="h6 fw-bold m-0 display-font">Mood<span style="color: var(--primary);">AI</span></span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span id="mobile-top-mood" class="badge rounded-pill px-3 py-2 fw-semibold" style="background: rgba(67, 56, 202, 0.1); color: var(--primary); border: 1px solid rgba(67, 56, 202, 0.22); font-size: 0.74rem;">
+                    Ready
+                </span>
+                <a href="{{ url_for('logout') }}" class="btn btn-sm bg-white border text-danger d-flex align-items-center justify-content-center shadow-sm" title="Sign Out" style="width: 34px; height: 34px; border-radius: 10px; border-color: var(--card-border) !important;">
+                    <i class="fas fa-right-from-bracket small"></i>
+                </a>
+            </div>
+        </div>
         
-        <!-- Top Hero Section -->
-        <header class="saas-card p-4 mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
+        <!-- Top Hero Section (Desktop) -->
+        <header class="saas-card py-3 px-4 mb-3 d-none d-xl-flex flex-row justify-content-between align-items-center gap-2 flex-shrink-0">
             <div>
                 <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge rounded-pill px-2 py-1 fw-bold d-inline-flex align-items-center gap-1" style="background: rgba(34, 197, 94, 0.15); color: var(--success); border: 1px solid rgba(34, 197, 94, 0.3); font-size: 0.68rem;">
-                        <span class="pulse-indicator" style="width: 6px; height: 6px;"></span>
-                        NODE ONLINE
-                    </span>
                     <span class="small text-muted fw-medium" id="todayDateDisplay"></span>
                 </div>
                 <h2 class="h4 fw-bold m-0" style="letter-spacing: -0.4px;">Good Evening, <span style="color: var(--primary);">{{ username }}</span> 👋</h2>
@@ -402,61 +554,93 @@
         </header>
 
         <!-- Core 2-Card Grid: Mood Detector + Song Suggestions -->
-        <div class="row g-4 mb-4">
+        <div id="scanner-workspace" class="row g-3 mb-4">
             
             <!-- Left Card: AI Camera & Emotion Scanner -->
-            <div class="col-12 col-xl-6">
+            <div id="scanner-col" class="col-12 col-xl-6">
                 <div class="saas-card p-3 h-100 d-flex flex-column justify-content-between animate-fade-in-up">
                     <div>
                         <!-- Header -->
-                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-color: var(--card-border) !important;">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom" style="border-color: var(--card-border) !important;">
                             <div>
                                 <p class="text-uppercase fw-bold m-0" style="color: var(--primary); font-size: 0.65rem; letter-spacing: 1px;">
-                                    <i class="fas fa-video me-1"></i> Scan Face
+                                    <i class="fas fa-video me-1"></i> <span id="scanner-eyebrow">Scan Face</span>
                                 </p>
-                                <h3 class="h5 fw-bold m-0">Live Emotion Scanner</h3>
+                                <h3 class="h5 fw-bold m-0" id="scanner-heading">Live Emotion Scanner</h3>
                             </div>
-                            <span class="text-muted small fw-medium" style="font-size: 0.72rem;">
+                            <div class="d-flex d-xl-none btn-group btn-group-sm" role="group" aria-label="Scanner Mode">
+                                <button type="button" id="mobModeLive" class="btn btn-primary fw-semibold px-2 py-1" style="font-size: 0.72rem;">Camera</button>
+                                <button type="button" id="mobModeUpload" class="btn btn-outline-primary fw-semibold px-2 py-1" style="font-size: 0.72rem;">Upload</button>
+                            </div>
+                            <span class="text-muted small fw-medium d-none d-xl-inline" style="font-size: 0.72rem;">
                                 <i class="fas fa-shield-check me-1"></i> Privacy Safe
                             </span>
                         </div>
 
-                        <!-- Video / Capture Preview Box -->
-                        <div id="inline-camera-box" class="p-2 rounded-4 mb-3 border text-center d-flex flex-column justify-content-center align-items-center position-relative overflow-hidden shadow-inner animate-scale-in" style="background: #0f172a; border: 1px solid rgba(255,255,255,0.1)!important; min-height: 240px; max-height: 280px;">
-                            <video autoplay playsinline id="inline-webcam-video" class="w-100 h-100 rounded-3 object-fit-cover" style="display: none; max-height: 260px;"></video>
-                            <div id="inline-camera-placeholder" class="text-center p-3">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center mb-2 mx-auto shadow" style="width: 56px; height: 56px; background: rgba(79, 70, 229, 0.2); color: #818cf8; border: 1px solid rgba(129, 140, 248, 0.3);">
-                                    <i class="fas fa-camera fs-3"></i>
+                        <!-- Live Camera Mode -->
+                        <div id="live-scanner-panel">
+                            <!-- Video / Capture Preview Box -->
+                            <div id="inline-camera-box" class="studio-viewfinder mb-3 d-flex flex-column justify-content-center align-items-center animate-scale-in">
+                                <video autoplay playsinline id="inline-webcam-video" class="w-100 h-100 object-fit-cover" style="display: none;"></video>
+                                <div id="inline-camera-placeholder" class="text-center p-4">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center mb-3 mx-auto" style="width: 58px; height: 58px; background: rgba(99, 102, 241, 0.16); color: #A5B4FC; border: 1px solid rgba(129, 140, 248, 0.35);">
+                                        <i class="fas fa-camera fs-4"></i>
+                                    </div>
+                                    <h4 class="h6 fw-bold text-white mb-1">Camera Ready</h4>
+                                    <p class="small text-light text-opacity-75 mb-0" style="max-width: 290px; font-size: 0.8rem; line-height: 1.45;">Click <strong>Start Camera</strong> to turn on your webcam and match your mood to Spotify tracks.</p>
                                 </div>
-                                <h4 class="h6 fw-bold text-white mb-1">Camera Ready</h4>
-                                <p class="small text-light text-opacity-75 mb-0" style="max-width: 280px; font-size: 0.78rem;">Click start to turn on your webcam and get tailored music recommendations.</p>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex flex-column flex-sm-row gap-2 mb-3">
+                                <button id="inlineStartCamBtn" class="btn btn-outline-primary fw-bold py-2 px-3 d-flex align-items-center justify-content-center gap-2 text-nowrap" style="border-radius: 10px;">
+                                    <i class="fas fa-play"></i> Start Camera
+                                </button>
+                                <button id="inlineCaptureBtn" class="btn btn-gradient fw-bold py-2 flex-grow-1 d-flex align-items-center justify-content-center gap-2 shadow text-nowrap" style="border-radius: 10px; display: none;">
+                                    <i class="fas fa-camera"></i> Capture & Detect Mood
+                                </button>
+                            </div>
+
+                            <!-- Live Camera Result Banner -->
+                            <div id="inline-mood-result" class="p-2 px-3 rounded-3 mt-1 text-center" style="background: rgba(148, 163, 184, 0.08); border: 1px solid var(--card-border);">
+                                <p class="small text-muted m-0 fw-medium"><i class="fas fa-info-circle me-1"></i> Start the camera and click <b>Capture & Detect Mood</b> to scan your face.</p>
                             </div>
                         </div>
 
-                        <!-- Action Buttons -->
-                        <div class="d-flex gap-2 mb-3">
-                            <button id="inlineStartCamBtn" class="btn btn-outline-primary fw-bold py-2 px-3 flex-shrink-0 d-flex align-items-center justify-content-center gap-2" style="border-radius: 10px;">
-                                <i class="fas fa-play"></i> Start Camera
-                            </button>
-                            <button id="inlineCaptureBtn" class="btn btn-gradient fw-bold py-2 flex-grow-1 d-flex align-items-center justify-content-center gap-2 shadow" style="border-radius: 10px; display: none;">
-                                <i class="fas fa-camera"></i> Capture & Detect Mood
-                            </button>
-                        </div>
-                    </div>
+                        <!-- Upload Photo Mode -->
+                        <div id="upload-photo-panel" style="display: none;">
+                            <label for="photoUploadInput" class="studio-viewfinder mb-3 d-flex flex-column justify-content-center align-items-center w-100" style="cursor: pointer;">
+                                <img id="upload-preview-img" class="w-100 h-100 object-fit-cover" style="display: none;" alt="Uploaded face preview">
+                                <div id="upload-placeholder" class="text-center p-4">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center mb-3 mx-auto" style="width: 58px; height: 58px; background: rgba(99, 102, 241, 0.16); color: #A5B4FC; border: 1px solid rgba(129, 140, 248, 0.35);">
+                                        <i class="fas fa-cloud-arrow-up fs-4"></i>
+                                    </div>
+                                    <h4 class="h6 fw-bold text-white mb-1">Choose a Photo</h4>
+                                    <p class="small text-light text-opacity-75 mb-0" style="max-width: 290px; font-size: 0.8rem; line-height: 1.45;">Select any selfie or portrait (JPG, PNG) to detect mood locally in your browser.</p>
+                                </div>
+                            </label>
+                            <input type="file" id="photoUploadInput" accept="image/*" class="d-none">
+                            <div class="d-flex gap-2 mb-3">
+                                <label for="photoUploadInput" class="btn btn-gradient fw-bold py-2 flex-grow-1 d-flex align-items-center justify-content-center gap-2 shadow mb-0" style="border-radius: 10px; cursor: pointer;">
+                                    <i class="fas fa-image"></i> Select Photo & Detect Mood
+                                </label>
+                            </div>
 
-                    <!-- Detection Result Banner -->
-                    <div id="inline-mood-result" class="p-3 rounded-3 mt-2 text-center" style="background: rgba(148, 163, 184, 0.08); border: 1px solid var(--card-border);">
-                        <p class="small text-muted m-0 fw-medium"><i class="fas fa-info-circle me-1"></i> Start the camera and click <b>Capture & Detect Mood</b> to scan your face.</p>
+                            <!-- Upload Photo Result Banner -->
+                            <div id="upload-mood-result" class="p-2 px-3 rounded-3 mt-1 text-center" style="background: rgba(148, 163, 184, 0.08); border: 1px solid var(--card-border);">
+                                <p class="small text-muted m-0 fw-medium"><i class="fas fa-info-circle me-1"></i> Select a photo to detect your mood.</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Right Card: Suggested Spotify Songs -->
-            <div class="col-12 col-xl-6">
-                <div class="saas-card p-3 h-100 d-flex flex-column justify-content-between animate-fade-in-up" style="animation-delay: 0.15s;">
-                    <div>
+            <div id="songs-col" class="col-12 col-xl-6 mobile-tab-hidden">
+                <div class="saas-card p-3 h-100 d-flex flex-column justify-content-between animate-fade-in-up" style="animation-delay: 0.15s; min-height: 0;">
+                    <div class="d-flex flex-column flex-grow-1" style="min-height: 0;">
                         <!-- Header -->
-                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-color: var(--card-border) !important;">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom" style="border-color: var(--card-border) !important;">
                             <div>
                                 <p class="text-uppercase fw-bold m-0" style="color: #10b981; font-size: 0.65rem; letter-spacing: 1px;">
                                     <i class="fas fa-music me-1"></i> Spotify Sync
@@ -469,7 +653,7 @@
                         </div>
 
                         <!-- Song Grid / Tracklist -->
-                        <div id="inline-song-grid" class="d-flex flex-column gap-2 my-2 overflow-auto" style="max-height: 340px; min-height: 240px;">
+                        <div id="inline-song-grid" class="d-flex flex-column gap-3 my-2 overflow-auto pe-1 flex-grow-1" style="min-height: 0;">
                             <div class="text-center py-4 animate-scale-in">
                                 <div class="rounded-circle d-flex align-items-center justify-content-center mb-2 mx-auto shadow" style="width: 56px; height: 56px; background: rgba(99, 102, 241, 0.1); color: var(--secondary); border: 1px solid rgba(99, 102, 241, 0.2);">
                                     <i class="fas fa-music fs-3"></i>
@@ -488,7 +672,46 @@
 
         </div><!-- End Row -->
 
+        <!-- Mood History View -->
+        <div id="history-section" class="saas-card p-4 mb-4" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom" style="border-color: var(--card-border) !important;">
+                <div>
+                    <p class="text-uppercase fw-bold m-0" style="color: var(--primary); font-size: 0.65rem; letter-spacing: 1px;">
+                        <i class="fas fa-clock-rotate-left me-1"></i> Saved Scans
+                    </p>
+                    <h3 class="h5 fw-bold m-0">Mood History</h3>
+                </div>
+                <button id="refreshHistoryBtn" class="btn btn-sm btn-outline-secondary fw-semibold px-3" style="border-radius: 8px;">
+                    <i class="fas fa-rotate me-1"></i> Refresh
+                </button>
+            </div>
+            <div id="mood-history-summary" class="d-flex flex-wrap gap-2 mb-3"></div>
+            <div id="mood-history-list" class="d-flex flex-column gap-2">
+                <p class="text-muted small m-0">Loading mood history...</p>
+            </div>
+        </div>
+
     </div><!-- End Main Wrapper -->
+
+    <!-- Mobile Bottom App Navigation -->
+    <nav class="mobile-bottom-nav d-flex d-xl-none" aria-label="Mobile Navigation">
+        <button id="mobTabScanner" class="mobile-nav-btn active" type="button">
+            <i class="fas fa-camera-retro"></i>
+            <span>Scanner</span>
+        </button>
+        <button id="mobTabSongs" class="mobile-nav-btn position-relative" type="button">
+            <i class="fas fa-music"></i>
+            <span>Songs</span>
+        </button>
+        <button id="mobTabHistory" class="mobile-nav-btn" type="button">
+            <i class="fas fa-clock-rotate-left"></i>
+            <span>History</span>
+        </button>
+        <button id="mobTabProfile" class="mobile-nav-btn" type="button">
+            <i class="fas fa-user-circle"></i>
+            <span>Profile</span>
+        </button>
+    </nav>
 
     <!-- Modal Container -->
     <div id="modal-container"></div>
@@ -515,25 +738,23 @@ const sidebar = document.getElementById("sidebar");
 const sidebarBackdrop = document.getElementById("sidebarBackdrop");
 
 function closeMobileMenu() {
-    sidebar.classList.add("-left-64");
-    sidebar.classList.remove("left-0");
-    sidebarBackdrop.classList.add("hidden");
+    sidebar?.classList.remove("show");
+    sidebarBackdrop?.classList.add("d-none");
 }
 
 function openMobileMenu() {
-    sidebar.classList.remove("-left-64");
-    sidebar.classList.add("left-0");
-    sidebarBackdrop.classList.remove("hidden");
+    sidebar?.classList.add("show");
+    sidebarBackdrop?.classList.remove("d-none");
 }
 
 mobileMenuToggle?.addEventListener("click", openMobileMenu);
 closeSidebar?.addEventListener("click", closeMobileMenu);
 sidebarBackdrop?.addEventListener("click", closeMobileMenu);
 
-// Close menu when clicking on a nav item
-document.querySelectorAll("#sidebar nav button, #sidebar a").forEach(item => {
+// Close menu when clicking on a nav item on mobile
+document.querySelectorAll("#sidebar button, #sidebar a").forEach(item => {
     item.addEventListener("click", (e) => {
-        if (e.target.id !== "detectMoodBtn") {
+        if (e.currentTarget.id !== "sidebarCollapseBtn") {
             closeMobileMenu();
         }
     });
@@ -616,19 +837,19 @@ function openProfilePopup() {
     <div class="d-flex flex-column gap-0 mb-4 rounded-3 border overflow-hidden">
       <div class="d-flex justify-content-between align-items-center p-3 bg-light border-bottom">
         <span class="text-muted small fw-bold text-uppercase" style="letter-spacing: 0.5px;">Username</span>
-        <span class="fw-bold text-dark">\${currentUsername}</span>
+        <span class="fw-bold text-dark">${currentUsername}</span>
       </div>
       <div class="d-flex justify-content-between align-items-center p-3 bg-white border-bottom">
         <span class="text-muted small fw-bold text-uppercase" style="letter-spacing: 0.5px;">Email</span>
-        <span class="fw-medium text-dark">\${currentEmail || "Not set"}</span>
+        <span class="fw-medium text-dark">${currentEmail || "Not set"}</span>
       </div>
       <div class="d-flex justify-content-between align-items-center p-3 bg-light border-bottom">
         <span class="text-muted small fw-bold text-uppercase" style="letter-spacing: 0.5px;">Gender</span>
-        <span class="fw-medium text-dark">\${currentGender || "Not set"}</span>
+        <span class="fw-medium text-dark">${currentGender || "Not set"}</span>
       </div>
       <div class="d-flex justify-content-between align-items-center p-3 bg-white">
         <span class="text-muted small fw-bold text-uppercase" style="letter-spacing: 0.5px;">Age</span>
-        <span class="fw-medium text-dark">\${currentAge || "Not set"}</span>
+        <span class="fw-medium text-dark">${currentAge || "Not set"}</span>
       </div>
     </div>
     
@@ -637,17 +858,18 @@ function openProfilePopup() {
     </button>
   `, "medium");
 
-  document.getElementById("editProfileBtn").addEventListener("click", () => {
+  document.getElementById("editProfileBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
     const modal = createPopup("Edit Profile", `
       <div class="d-flex flex-column gap-3 mb-4">
         <div>
           <label class="form-label small fw-bold text-muted text-uppercase mb-1" style="letter-spacing: 0.5px;">Email</label>
-          <input type="email" id="settingsEmail" value="\${currentEmail}" placeholder="Enter email" class="form-control bg-light border-0 shadow-none px-3 py-2" style="border-radius: 8px;">
+          <input type="email" id="settingsEmail" value="${currentEmail === 'None' ? '' : currentEmail}" placeholder="Enter email" class="form-control bg-light border-0 shadow-none px-3 py-2" style="border-radius: 8px;">
         </div>
         <div>
           <label class="form-label small fw-bold text-muted text-uppercase mb-1" style="letter-spacing: 0.5px;">Gender</label>
           <select id="settingsGender" class="form-select bg-light border-0 shadow-none px-3 py-2" style="border-radius: 8px;">
-            <option value="\${currentGender || ''}">\${currentGender || 'Select gender'}</option>
+            <option value="${currentGender === 'None' ? '' : currentGender}">${currentGender && currentGender !== 'None' ? currentGender : 'Select gender'}</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
             <option value="Other">Other</option>
@@ -655,7 +877,7 @@ function openProfilePopup() {
         </div>
         <div>
           <label class="form-label small fw-bold text-muted text-uppercase mb-1" style="letter-spacing: 0.5px;">Age</label>
-          <input type="number" id="settingsAge" value="\${currentAge}" placeholder="Enter age" min="13" max="120" class="form-control bg-light border-0 shadow-none px-3 py-2" style="border-radius: 8px;">
+          <input type="number" id="settingsAge" value="${currentAge === 'None' ? '' : currentAge}" placeholder="Enter age" min="13" max="120" class="form-control bg-light border-0 shadow-none px-3 py-2" style="border-radius: 8px;">
         </div>
       </div>
 
@@ -799,12 +1021,7 @@ if (detectMoodBtn) {
         </div>
       `;
 
-      fetch("/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({image: dataURL})
-      })
-      .then(r => r.json())
+      window.detectMoodClientSide(dataURL)
       .then(res => {
         if(!res.emotion || res.emotion === "No face detected" || res.emotion === "Invalid image") {
           moodResult.innerHTML = `
@@ -822,7 +1039,7 @@ if (detectMoodBtn) {
         } else {
           moodResult.innerHTML = `
             <div class="alert mb-3" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e293b; border-radius: 0.5rem; border-left: 4px solid #2563eb;">
-              <p class="small mb-1 fw-bold" style="color: #64748b; text-transform: uppercase; letter-spacing: 1px; font-size: 0.75rem;">Detected Mood State</p>
+              <p class="small mb-1 fw-bold" style="color: #64748b; text-transform: uppercase; letter-spacing: 1px; font-size: 0.75rem;">Detected Mood State (${res.confidence}% Confidence)</p>
               <p class="fs-3 fw-bold mb-0" style="color: #2563eb; font-family: 'Montserrat', sans-serif;">${res.emotion}</p>
             </div>
             <button id="suggestBtn" class="btn w-100 fw-bold shadow-sm" style="background: #10b981; color: white; border: none; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.3s ease;">
@@ -837,7 +1054,7 @@ if (detectMoodBtn) {
       })
       .catch(err => {
         moodResult.innerHTML = `
-          <div class="alert alert-danger mb-3">Error sending request: ${err.message || 'Server connection error'}</div>
+          <div class="alert alert-danger mb-3">Error detecting mood: ${err.message || 'Client-side model error'}</div>
           <button id="retryBtn" class="btn btn-secondary w-100">Close & Retry</button>
         `;
         document.getElementById("retryBtn").addEventListener("click", () => {
@@ -910,6 +1127,7 @@ if (detectMoodBtn) {
   
   startMoodFlow();
 });
+}
 
 function openSongPopup(mood) {
   const backdrop = document.createElement("div");
@@ -1234,11 +1452,12 @@ document.addEventListener("DOMContentLoaded", () => {
 // Global outside click & Escape key listener for all pop-ups
 document.addEventListener("click", (e) => {
   // 1. Check open modal popups
+  if (!document.body.contains(e.target)) return;
   const modals = document.querySelectorAll('.modal.show, div[class*="modal fade show"]');
   modals.forEach(modal => {
     const dialog = modal.querySelector('.modal-dialog');
     const isClickInsideDialog = dialog && dialog.contains(e.target);
-    const isTriggerBtn = e.target.closest('#detectMoodBtn') || e.target.closest('#sidebarChat') || e.target.closest('#openProfile');
+    const isTriggerBtn = e.target.closest('#detectMoodBtn') || e.target.closest('#sidebarChat') || e.target.closest('#openProfile') || e.target.closest('#mobTabProfile');
     if (!isClickInsideDialog && !isTriggerBtn && !modal.contains(e.target.closest('.modal-content'))) {
       const video = modal.querySelector("video");
       if(video && video.srcObject) {
@@ -1308,50 +1527,192 @@ document.addEventListener("keydown", (e) => {
             });
         }
 
-        // 3. Light/Dark Mode Theme Toggle with Persistence
-        const themeToggleBtn = document.getElementById("themeToggleBtn");
-        const themeIcon = document.getElementById("themeIcon");
-        const themeLabel = document.getElementById("themeLabel");
-        
-        let savedTheme = localStorage.getItem("moodPulseTheme") || "light";
-        if (savedTheme === "dark") {
-            document.documentElement.setAttribute("data-theme", "dark");
-            if (themeIcon) themeIcon.className = "fas fa-sun text-warning";
-            if (themeLabel) themeLabel.textContent = "Light Mode";
-        }
+        // 3. Sidebar Navigation Views
+        const navButtons = [
+            document.getElementById("sidebarDashboard"),
+            document.getElementById("sidebarUpload"),
+            document.getElementById("sidebarHistory"),
+        ];
+        const setActiveNav = (activeBtn) => {
+            navButtons.forEach((btn) => btn && btn.classList.remove("active"));
+            if (activeBtn) activeBtn.classList.add("active");
+        };
 
-        if (themeToggleBtn) {
-            themeToggleBtn.addEventListener("click", () => {
-                const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-                if (isDark) {
-                    document.documentElement.removeAttribute("data-theme");
-                    localStorage.setItem("moodPulseTheme", "light");
-                    if (themeIcon) themeIcon.className = "fas fa-moon text-indigo";
-                    if (themeLabel) themeLabel.textContent = "Dark Mode";
-                } else {
-                    document.documentElement.setAttribute("data-theme", "dark");
-                    localStorage.setItem("moodPulseTheme", "dark");
-                    if (themeIcon) themeIcon.className = "fas fa-sun text-warning";
-                    if (themeLabel) themeLabel.textContent = "Light Mode";
+        const showScannerMode = (mode) => {
+            document.getElementById("scanner-workspace").style.display = "flex";
+            document.getElementById("history-section").style.display = "none";
+            const livePanel = document.getElementById("live-scanner-panel");
+            const uploadPanel = document.getElementById("upload-photo-panel");
+            const heading = document.getElementById("scanner-heading");
+            const eyebrow = document.getElementById("scanner-eyebrow");
+
+            const mobModeLive = document.getElementById("mobModeLive");
+            const mobModeUpload = document.getElementById("mobModeUpload");
+
+            if (mode === "upload") {
+                if (inlineStream) {
+                    inlineStream.getTracks().forEach((t) => t.stop());
+                    inlineStream = null;
                 }
-            });
-        }
-
-        // 4. Keyboard Shortcut for Dark Mode (⌘M or Ctrl+M)
-        document.addEventListener("keydown", (e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "m") {
-                e.preventDefault();
-                themeToggleBtn?.click();
+                livePanel.style.display = "none";
+                uploadPanel.style.display = "block";
+                eyebrow.textContent = "Photo Analysis";
+                heading.textContent = "Upload Photo Scanner";
+                if (mobModeLive && mobModeUpload) {
+                    mobModeLive.className = "btn btn-outline-primary fw-semibold px-2 py-1";
+                    mobModeUpload.className = "btn btn-primary fw-semibold px-2 py-1";
+                }
+            } else {
+                uploadPanel.style.display = "none";
+                livePanel.style.display = "block";
+                eyebrow.textContent = "Scan Face";
+                heading.textContent = "Live Emotion Scanner";
+                if (mobModeLive && mobModeUpload) {
+                    mobModeLive.className = "btn btn-primary fw-semibold px-2 py-1";
+                    mobModeUpload.className = "btn btn-outline-primary fw-semibold px-2 py-1";
+                }
             }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        document.getElementById("mobModeLive")?.addEventListener("click", () => showScannerMode("live"));
+        document.getElementById("mobModeUpload")?.addEventListener("click", () => showScannerMode("upload"));
+
+        const switchMobileTab = (tab) => {
+            const scannerCol = document.getElementById("scanner-col");
+            const songsCol = document.getElementById("songs-col");
+            const workspace = document.getElementById("scanner-workspace");
+            const historySec = document.getElementById("history-section");
+            const mobButtons = [
+                document.getElementById("mobTabScanner"),
+                document.getElementById("mobTabSongs"),
+                document.getElementById("mobTabHistory"),
+            ];
+            mobButtons.forEach((b) => b && b.classList.remove("active"));
+
+            if (tab === "history") {
+                workspace.style.display = "none";
+                historySec.style.display = "block";
+                document.getElementById("mobTabHistory")?.classList.add("active");
+                loadMoodHistory();
+            } else if (tab === "songs") {
+                historySec.style.display = "none";
+                workspace.style.display = "flex";
+                scannerCol?.classList.add("mobile-tab-hidden");
+                songsCol?.classList.remove("mobile-tab-hidden");
+                document.getElementById("mobTabSongs")?.classList.add("active");
+            } else {
+                historySec.style.display = "none";
+                workspace.style.display = "flex";
+                songsCol?.classList.add("mobile-tab-hidden");
+                scannerCol?.classList.remove("mobile-tab-hidden");
+                document.getElementById("mobTabScanner")?.classList.add("active");
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        window.switchMobileTab = switchMobileTab;
+
+        document.getElementById("mobTabScanner")?.addEventListener("click", () => switchMobileTab("scanner"));
+        document.getElementById("mobTabSongs")?.addEventListener("click", () => switchMobileTab("songs"));
+        document.getElementById("mobTabHistory")?.addEventListener("click", () => switchMobileTab("history"));
+        document.getElementById("mobTabProfile")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (typeof openProfilePopup === "function") openProfilePopup();
         });
 
-        // 5. Sidebar Navigation to Dashboard Top
-        document.getElementById("sidebarDashboard")?.addEventListener("click", () => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById("sidebarDashboard")?.addEventListener("click", (e) => {
+            setActiveNav(e.currentTarget);
+            showScannerMode("live");
+            switchMobileTab("scanner");
+        });
+
+        document.getElementById("sidebarUpload")?.addEventListener("click", (e) => {
+            setActiveNav(e.currentTarget);
+            showScannerMode("upload");
+            switchMobileTab("scanner");
+        });
+
+        document.getElementById("sidebarHistory")?.addEventListener("click", (e) => {
+            setActiveNav(e.currentTarget);
+            document.getElementById("scanner-workspace").style.display = "none";
+            document.getElementById("history-section").style.display = "block";
+            loadMoodHistory();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        document.getElementById("refreshHistoryBtn")?.addEventListener("click", loadMoodHistory);
+
+        document.getElementById("photoUploadInput")?.addEventListener("change", (ev) => {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (re) => {
+                const preview = document.getElementById("upload-preview-img");
+                const placeholder = document.getElementById("upload-placeholder");
+                const moodResult = document.getElementById("upload-mood-result");
+                const headerPill = document.getElementById("header-mood-pill");
+                const suggestedBadge = document.getElementById("suggested-mood-badge");
+
+                preview.src = re.target.result;
+                preview.style.display = "block";
+                placeholder.style.display = "none";
+
+                moodResult.innerHTML = `
+                    <div class="d-flex align-items-center justify-content-center gap-2 py-1">
+                        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                        <span class="small fw-bold text-primary">Analyzing uploaded photo locally...</span>
+                    </div>
+                `;
+
+                window.detectMoodClientSide(re.target.result)
+                    .then((res) => {
+                        if (!res.emotion || res.emotion === "No face detected" || res.emotion === "Invalid image") {
+                            moodResult.innerHTML = `<div class="p-2 rounded bg-danger-subtle text-danger small fw-bold"><i class="fas fa-exclamation-triangle me-1"></i> No face clearly detected in this photo. Try another image.</div>`;
+                            return;
+                        }
+                        moodResult.innerHTML = `
+                            <div class="d-flex align-items-center justify-content-between p-2 rounded bg-success-subtle text-success fw-bold">
+                                <span class="fs-6"><i class="fas fa-check-circle me-2"></i>Detected Mood: <span class="text-dark">${res.emotion}</span></span>
+                                <span class="badge bg-success text-white">${res.confidence}% Confidence</span>
+                            </div>
+                        `;
+                        if (headerPill) headerPill.innerHTML = `<i class="fas fa-smile-beam me-1"></i> Mood: ${res.emotion}`;
+                        const mobileTopMood = document.getElementById("mobile-top-mood");
+                        if (mobileTopMood) mobileTopMood.textContent = res.emotion;
+                        if (suggestedBadge) suggestedBadge.textContent = `Mood: ${res.emotion}`;
+                        saveMoodLog(res.emotion, res.confidence, "upload");
+                        loadSuggestedSongs(res.emotion);
+                        if (window.innerWidth < 1200 && typeof window.switchMobileTab === "function") {
+                            setTimeout(() => window.switchMobileTab("songs"), 800);
+                        }
+                    })
+                    .catch((err) => {
+                        moodResult.innerHTML = `<p class="text-danger small m-0 fw-bold">Error detecting mood: ${err.message}</p>`;
+                    });
+            };
+            reader.readAsDataURL(file);
         });
 
         document.getElementById("openProfile")?.addEventListener("click", () => {
             if (typeof openProfilePopup === "function") openProfilePopup();
+        });
+
+        // Confirm before signing out (desktop & mobile)
+        document.querySelectorAll('a[href="{{ url_for("logout") }}"]').forEach((logoutEl) => {
+            logoutEl.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const logoutUrl = logoutEl.getAttribute("href");
+                const modal = createPopup("Sign Out", `
+                    <p class="text-muted mb-4">Do you really want to logout?</p>
+                    <div class="d-flex gap-2 justify-content-end">
+                        <button type="button" id="cancelLogoutBtn" class="btn btn-outline-secondary fw-semibold px-4" style="border-radius: 8px;">Cancel</button>
+                        <a href="${logoutUrl}" class="btn btn-danger fw-semibold px-4" style="border-radius: 8px;">OK</a>
+                    </div>
+                `, "medium");
+                modal.querySelector("#cancelLogoutBtn")?.addEventListener("click", closeAllPopups);
+            });
         });
 
         // 6. Hook up inline camera buttons
@@ -1420,7 +1781,6 @@ document.addEventListener("keydown", (e) => {
         canvas.height = videoEl.videoHeight || 480;
         const ctx = canvas.getContext("2d");
         ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-        const dataURL = canvas.toDataURL("image/jpeg", 0.85);
         
         // STOP the camera hardware completely
         videoEl.pause();
@@ -1434,16 +1794,11 @@ document.addEventListener("keydown", (e) => {
         moodResult.innerHTML = `
             <div class="d-flex align-items-center justify-content-center gap-2 py-1">
                 <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-                <span class="small fw-bold text-primary">Analyzing facial expressions & detecting mood...</span>
+                <span class="small fw-bold text-primary">Analyzing facial expressions locally...</span>
             </div>
         `;
 
-        fetch("/predict", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ image: dataURL })
-        })
-        .then(r => r.json())
+        window.detectMoodClientSide(canvas)
         .then(res => {
             if (!res.emotion || res.emotion === "No face detected" || res.emotion === "Invalid image") {
                 moodResult.innerHTML = `
@@ -1456,19 +1811,98 @@ document.addEventListener("keydown", (e) => {
                 moodResult.innerHTML = `
                     <div class="d-flex align-items-center justify-content-between p-2 rounded bg-success-subtle text-success fw-bold">
                         <span class="fs-6"><i class="fas fa-check-circle me-2"></i>Detected Mood: <span class="text-dark">${res.emotion}</span></span>
-                        <span class="badge bg-success text-white">98.4% Confidence</span>
+                        <span class="badge bg-success text-white">${res.confidence}% Confidence</span>
                     </div>
                 `;
                 if (headerPill) headerPill.innerHTML = `<i class="fas fa-smile-beam me-1"></i> Mood: ${res.emotion}`;
+                const mobileTopMood = document.getElementById("mobile-top-mood");
+                if (mobileTopMood) mobileTopMood.textContent = res.emotion;
                 if (suggestedBadge) suggestedBadge.textContent = `Mood: ${res.emotion}`;
 
-                // Instantly load suggested songs for the detected emotion!
+                // Persist to database & load suggested songs
+                saveMoodLog(res.emotion, res.confidence, "webcam");
                 loadSuggestedSongs(res.emotion);
+                if (window.innerWidth < 1200 && typeof window.switchMobileTab === "function") {
+                    setTimeout(() => window.switchMobileTab("songs"), 800);
+                }
             }
         })
         .catch(err => {
-            moodResult.innerHTML = `<p class="text-danger small m-0 fw-bold">Connection error while predicting mood: ${err.message}</p>`;
+            moodResult.innerHTML = `<p class="text-danger small m-0 fw-bold">Error detecting mood locally: ${err.message}</p>`;
         });
+    }
+
+    function getCookieValue(name) {
+        const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+        return match ? decodeURIComponent(match[2]) : "";
+    }
+
+    function saveMoodLog(mood, confidence, source) {
+        const headers = { "Content-Type": "application/json" };
+        const csrf = getCookieValue("csrf_access_token");
+        if (csrf) headers["X-CSRF-TOKEN"] = csrf;
+        fetch("/mood/log", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ mood, confidence, source }),
+        }).catch(() => {});
+    }
+
+    function loadMoodHistory() {
+        const listEl = document.getElementById("mood-history-list");
+        const summaryEl = document.getElementById("mood-history-summary");
+        if (!listEl) return;
+
+        listEl.innerHTML = `<p class="text-muted small m-0">Loading mood history...</p>`;
+        fetch("/mood/history")
+            .then((r) => r.json())
+            .then((logs) => {
+                if (!Array.isArray(logs) || logs.length === 0) {
+                    summaryEl.innerHTML = "";
+                    listEl.innerHTML = `<p class="text-muted small m-0">No scans saved yet. Scan your face or upload a photo to build your mood history.</p>`;
+                    return;
+                }
+
+                const counts = {};
+                logs.forEach((l) => { counts[l.mood] = (counts[l.mood] || 0) + 1; });
+                summaryEl.innerHTML = Object.entries(counts)
+                    .map(([m, c]) => `<span class="badge rounded-pill px-3 py-2" style="background: rgba(67, 56, 202, 0.1); color: var(--primary); border: 1px solid rgba(67, 56, 202, 0.2);">${m}: ${c}</span>`)
+                    .join("");
+
+                listEl.innerHTML = logs.map((entry) => {
+                    const dt = new Date(entry.ts * 1000).toLocaleString();
+                    const srcLabel = entry.source === "upload" ? "Photo Upload" : "Webcam";
+                    return `
+                        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 rounded-3 border" style="background: #F8FAFC; border-color: var(--card-border) !important;">
+                            <div>
+                                <span class="fw-bold text-dark me-2">${entry.mood}</span>
+                                <span class="badge bg-success-subtle text-success me-2">${entry.confidence}%</span>
+                                <span class="small text-muted mono-font">${srcLabel} • ${dt}</span>
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="playHistoryMood('${entry.mood}')">
+                                <i class="fas fa-music me-1"></i> Play Vibe
+                            </button>
+                        </div>
+                    `;
+                }).join("");
+            })
+            .catch(() => {
+                listEl.innerHTML = `<p class="text-danger small m-0">Could not load mood history.</p>`;
+            });
+    }
+
+    function playHistoryMood(mood) {
+        const headerPill = document.getElementById("header-mood-pill");
+        const mobileTopMood = document.getElementById("mobile-top-mood");
+        if (headerPill) headerPill.innerHTML = `<i class="fas fa-smile-beam me-1"></i> Mood: ${mood}`;
+        if (mobileTopMood) mobileTopMood.textContent = mood;
+
+        if (window.innerWidth < 1200 && typeof window.switchMobileTab === "function") {
+            window.switchMobileTab("songs");
+        } else {
+            document.getElementById("sidebarDashboard")?.click();
+        }
+        loadSuggestedSongs(mood);
     }
 
     function loadSuggestedSongs(mood) {
@@ -1499,8 +1933,8 @@ document.addEventListener("keydown", (e) => {
             songGrid.innerHTML = res.songs.slice(0, 5).map((track, idx) => {
                 if (track.url && track.url.includes("spotify.com")) {
                     return `
-                        <div class="stagger-item shadow-sm rounded-3 overflow-hidden" style="border: 1px solid var(--card-border);">
-                            <iframe src="${track.url}" width="100%" height="80" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="display: block; background: transparent;"></iframe>
+                        <div class="stagger-item shadow-sm rounded-4 overflow-hidden flex-shrink-0" style="border: 1px solid var(--card-border); background: #121212;">
+                            <iframe src="${track.url}" width="100%" height="152" frameBorder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="display: block; border-radius: 12px;"></iframe>
                         </div>
                     `;
                 } else {
@@ -1526,5 +1960,6 @@ document.addEventListener("keydown", (e) => {
         });
     }
     </script>
+    <script type="module" src="{{ url_for('static', filename='js/mood-detector.js') }}?v=8"></script>
 </body>
 </html>

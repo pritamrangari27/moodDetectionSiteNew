@@ -26,6 +26,11 @@ fer2013/
 Thumbs.db
 .DS_Store
 
+# Database
+instance/
+*.db
+*.sqlite3
+
 # Logs
 *.log
 logs/
