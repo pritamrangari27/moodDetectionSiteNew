@@ -372,7 +372,8 @@ def update_user_last_seen():
         pass
 
 @app.route("/")
-def root(): return redirect(url_for("login"))
+def root():
+    return render_template("landing.html")
 
 @app.route("/register", methods=["GET", "POST"])
 def register():

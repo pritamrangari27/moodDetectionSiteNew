@@ -6,6 +6,7 @@
     <title>Sign In - MoodAI</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%234338CA'/><stop offset='100%25' stop-color='%230EA5E9'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><path d='M8 12V9.5A1.5 1.5 0 0 1 9.5 8H12M20 8h2.5A1.5 1.5 0 0 1 24 9.5V12M24 20v2.5A1.5 1.5 0 0 1 22.5 24H20M12 24H9.5A1.5 1.5 0 0 1 8 22.5V20' stroke='white' stroke-width='2' stroke-linecap='round' fill='none'/><path d='M12 18c1.1 1.4 2.4 2 4 2s2.9-.6 4-2' stroke='white' stroke-width='2' stroke-linecap='round' fill='none'/><circle cx='13' cy='13.5' r='1.2' fill='white'/><circle cx='19' cy='13.5' r='1.2' fill='white'/></svg>">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -72,11 +73,17 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-textMain mb-1.5">Password</label>
-                    <input type="password"
-                           name="password"
-                           placeholder="Enter your password"
-                           required
-                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-border rounded-xl text-textMain placeholder-textMuted text-sm focus:bg-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                    <div class="relative">
+                        <input type="password"
+                               id="loginPassword"
+                               name="password"
+                               placeholder="Enter your password"
+                               required
+                               class="w-full px-3.5 py-2.5 pr-10 bg-slate-50 border border-border rounded-xl text-textMain placeholder-textMuted text-sm focus:bg-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                        <button type="button" id="toggleLoginPassword" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 flex items-center text-textMuted hover:text-textMain">
+                            <i class="fas fa-eye text-xs" id="toggleLoginIcon"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <button type="submit"
@@ -86,14 +93,28 @@
                 </button>
             </form>
 
-            <div class="mt-5 pt-4 border-t border-border text-center">
+            <div class="mt-5 pt-4 border-t border-border text-center space-y-2">
                 <p class="text-xs text-textMuted">
                     Don't have an account?
                     <a href="{{ url_for('register') }}" class="text-primary hover:underline font-semibold ml-1">Create one</a>
                 </p>
+                <p class="text-xs">
+                    <a href="{{ url_for('root') }}" class="text-textMuted hover:text-primary transition-colors"><i class="fas fa-arrow-left mr-1"></i>Back to Home</a>
+                </p>
             </div>
         </div>
     </div>
+
+    <script>
+        document.getElementById("toggleLoginPassword")?.addEventListener("click", () => {
+            const input = document.getElementById("loginPassword");
+            const icon = document.getElementById("toggleLoginIcon");
+            if (!input) return;
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            if (icon) icon.className = isHidden ? "fas fa-eye-slash text-xs" : "fas fa-eye text-xs";
+        });
+    </script>
 
 </body>
 </html>
