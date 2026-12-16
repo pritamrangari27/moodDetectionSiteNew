@@ -406,8 +406,9 @@ def register():
             db.session.commit()
             success = "Registration successful! Please login."
             logger.info(f"New user registered: {username}")
+            return render_template("landing.html", open_modal="login", success=success)
     
-    return render_template("register.html", error=error, success=success)
+    return render_template("landing.html", open_modal="register", error=error, success=success)
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -429,11 +430,11 @@ def login():
         else:
             error = "Invalid username or password"
     
-    return render_template("login.html", error=error)
+    return render_template("landing.html", open_modal="login", error=error)
 
 @app.route("/logout")
 def logout():
-    resp=make_response(redirect(url_for("login")))
+    resp=make_response(redirect(url_for("root")))
     unset_jwt_cookies(resp)
     return resp
 
