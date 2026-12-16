@@ -6,7 +6,7 @@
     <title>MoodAI</title>
     
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%231DB954'>😊</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%234338CA'/><stop offset='100%25' stop-color='%230EA5E9'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><path d='M8 12V9.5A1.5 1.5 0 0 1 9.5 8H12M20 8h2.5A1.5 1.5 0 0 1 24 9.5V12M24 20v2.5A1.5 1.5 0 0 1 22.5 24H20M12 24H9.5A1.5 1.5 0 0 1 8 22.5V20' stroke='white' stroke-width='2' stroke-linecap='round' fill='none'/><path d='M12 18c1.1 1.4 2.4 2 4 2s2.9-.6 4-2' stroke='white' stroke-width='2' stroke-linecap='round' fill='none'/><circle cx='13' cy='13.5' r='1.2' fill='white'/><circle cx='19' cy='13.5' r='1.2' fill='white'/></svg>">
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -161,6 +161,12 @@
                 overflow-y: auto;
                 margin-bottom: 0 !important;
             }
+            #chat-section {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow: hidden;
+                margin-bottom: 0 !important;
+            }
             .mobile-tab-hidden {
                 display: none !important;
             }
@@ -193,6 +199,12 @@
                 flex: 1 1 auto;
                 min-height: 0;
                 overflow-y: auto;
+                margin-bottom: 0 !important;
+            }
+            #chat-section {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow: hidden;
                 margin-bottom: 0 !important;
             }
         }
@@ -464,18 +476,20 @@
     <aside id="sidebar" class="sidebar">
         <!-- Brand & Collapse Header -->
         <div>
-            <div class="d-flex align-items-center justify-content-between p-4 border-bottom" style="border-color: var(--card-border) !important;">
+            <div class="d-flex align-items-center p-4 border-bottom" style="border-color: var(--card-border) !important;">
                 <div class="d-flex align-items-center gap-3 overflow-hidden">
                     <div class="rounded-3 d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white;">
-                        <i class="fas fa-layer-group fs-5"></i>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
+                            <path d="M8.5 13.8c1 1.3 2.2 1.9 3.5 1.9s2.5-.6 3.5-1.9"/>
+                            <circle cx="9.5" cy="9.5" r="1" fill="currentColor" stroke="none"/>
+                            <circle cx="14.5" cy="9.5" r="1" fill="currentColor" stroke="none"/>
+                        </svg>
                     </div>
                     <div class="brand-text">
                         <h1 class="h5 fw-bold m-0" style="letter-spacing: -0.4px;">Mood<span style="color: var(--primary);">AI</span></h1>
                     </div>
                 </div>
-                <button id="sidebarCollapseBtn" class="btn btn-sm d-none d-lg-flex align-items-center justify-content-center text-muted" style="width: 28px; height: 28px; border: 1px solid var(--card-border); border-radius: 8px;">
-                    <i class="fas fa-chevron-left small" id="collapseIcon"></i>
-                </button>
             </div>
 
             <!-- Navigation Sections -->
@@ -485,14 +499,18 @@
                     <span class="nav-text">Live Scanner</span>
                 </button>
 
-                <button id="sidebarUpload" class="nav-item mt-1">
-                    <i class="fas fa-image fs-6" style="width: 24px; text-align: center;"></i>
-                    <span class="nav-text">Upload Photo</span>
-                </button>
-
                 <button id="sidebarHistory" class="nav-item mt-1">
                     <i class="fas fa-clock-rotate-left fs-6" style="width: 24px; text-align: center;"></i>
                     <span class="nav-text">Mood History</span>
+                </button>
+
+                <button id="sidebarChat" class="nav-item mt-1">
+                    <span class="d-inline-flex align-items-center justify-content-center" style="width: 24px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                        </svg>
+                    </span>
+                    <span class="nav-text">Chat</span>
                 </button>
 
                 <button id="openProfile" class="nav-item mt-1">
@@ -522,7 +540,12 @@
         <div class="d-flex d-xl-none align-items-center justify-content-between mb-3 px-1">
             <div class="d-flex align-items-center gap-2">
                 <div class="rounded-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 34px; height: 34px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white;">
-                    <i class="fas fa-layer-group small"></i>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
+                        <path d="M8.5 13.8c1 1.3 2.2 1.9 3.5 1.9s2.5-.6 3.5-1.9"/>
+                        <circle cx="9.5" cy="9.5" r="1" fill="currentColor" stroke="none"/>
+                        <circle cx="14.5" cy="9.5" r="1" fill="currentColor" stroke="none"/>
+                    </svg>
                 </div>
                 <span class="h6 fw-bold m-0 display-font">Mood<span style="color: var(--primary);">AI</span></span>
             </div>
@@ -537,12 +560,10 @@
         </div>
         
         <!-- Top Hero Section (Desktop) -->
-        <header class="saas-card py-3 px-4 mb-3 d-none d-xl-flex flex-row justify-content-between align-items-center gap-2 flex-shrink-0">
-            <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="small text-muted fw-medium" id="todayDateDisplay"></span>
-                </div>
-                <h2 class="h4 fw-bold m-0" style="letter-spacing: -0.4px;">Good Evening, <span style="color: var(--primary);">{{ username }}</span> 👋</h2>
+        <header class="saas-card py-2 px-4 mb-3 d-none d-xl-flex flex-row justify-content-between align-items-center gap-2 flex-shrink-0">
+            <div class="d-flex align-items-baseline gap-3">
+                <h2 class="h5 fw-bold m-0" style="letter-spacing: -0.3px;">Good Evening, <span style="color: var(--primary);">{{ username }}</span> 👋</h2>
+                <span class="small text-muted mono-font" style="font-size: 0.74rem;" id="todayDateDisplay"></span>
             </div>
 
             <!-- Status Badge -->
@@ -568,11 +589,7 @@
                                 </p>
                                 <h3 class="h5 fw-bold m-0" id="scanner-heading">Live Emotion Scanner</h3>
                             </div>
-                            <div class="d-flex d-xl-none btn-group btn-group-sm" role="group" aria-label="Scanner Mode">
-                                <button type="button" id="mobModeLive" class="btn btn-primary fw-semibold px-2 py-1" style="font-size: 0.72rem;">Camera</button>
-                                <button type="button" id="mobModeUpload" class="btn btn-outline-primary fw-semibold px-2 py-1" style="font-size: 0.72rem;">Upload</button>
-                            </div>
-                            <span class="text-muted small fw-medium d-none d-xl-inline" style="font-size: 0.72rem;">
+                            <span class="text-muted small fw-medium" style="font-size: 0.72rem;">
                                 <i class="fas fa-shield-check me-1"></i> Privacy Safe
                             </span>
                         </div>
@@ -604,31 +621,6 @@
                             <!-- Live Camera Result Banner -->
                             <div id="inline-mood-result" class="p-2 px-3 rounded-3 mt-1 text-center" style="background: rgba(148, 163, 184, 0.08); border: 1px solid var(--card-border);">
                                 <p class="small text-muted m-0 fw-medium"><i class="fas fa-info-circle me-1"></i> Start the camera and click <b>Capture & Detect Mood</b> to scan your face.</p>
-                            </div>
-                        </div>
-
-                        <!-- Upload Photo Mode -->
-                        <div id="upload-photo-panel" style="display: none;">
-                            <label for="photoUploadInput" class="studio-viewfinder mb-3 d-flex flex-column justify-content-center align-items-center w-100" style="cursor: pointer;">
-                                <img id="upload-preview-img" class="w-100 h-100 object-fit-cover" style="display: none;" alt="Uploaded face preview">
-                                <div id="upload-placeholder" class="text-center p-4">
-                                    <div class="rounded-circle d-flex align-items-center justify-content-center mb-3 mx-auto" style="width: 58px; height: 58px; background: rgba(99, 102, 241, 0.16); color: #A5B4FC; border: 1px solid rgba(129, 140, 248, 0.35);">
-                                        <i class="fas fa-cloud-arrow-up fs-4"></i>
-                                    </div>
-                                    <h4 class="h6 fw-bold text-white mb-1">Choose a Photo</h4>
-                                    <p class="small text-light text-opacity-75 mb-0" style="max-width: 290px; font-size: 0.8rem; line-height: 1.45;">Select any selfie or portrait (JPG, PNG) to detect mood locally in your browser.</p>
-                                </div>
-                            </label>
-                            <input type="file" id="photoUploadInput" accept="image/*" class="d-none">
-                            <div class="d-flex gap-2 mb-3">
-                                <label for="photoUploadInput" class="btn btn-gradient fw-bold py-2 flex-grow-1 d-flex align-items-center justify-content-center gap-2 shadow mb-0" style="border-radius: 10px; cursor: pointer;">
-                                    <i class="fas fa-image"></i> Select Photo & Detect Mood
-                                </label>
-                            </div>
-
-                            <!-- Upload Photo Result Banner -->
-                            <div id="upload-mood-result" class="p-2 px-3 rounded-3 mt-1 text-center" style="background: rgba(148, 163, 184, 0.08); border: 1px solid var(--card-border);">
-                                <p class="small text-muted m-0 fw-medium"><i class="fas fa-info-circle me-1"></i> Select a photo to detect your mood.</p>
                             </div>
                         </div>
                     </div>
@@ -691,6 +683,79 @@
             </div>
         </div>
 
+        <!-- Chat View -->
+        <div id="chat-section" class="saas-card p-0 mb-4 overflow-hidden" style="display: none;">
+            <div class="row g-0 h-100 w-100" style="min-height: 0;">
+                <!-- Users List Column -->
+                <div id="chat-users-col" class="col-12 col-md-4 d-flex flex-column h-100 p-3" style="min-height: 0; background: #FAFBFD; border-right: 1px solid var(--card-border);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px; background: rgba(67, 56, 202, 0.1); color: var(--primary);">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-uppercase fw-bold m-0" style="color: var(--primary); font-size: 0.65rem; letter-spacing: 1px;">Community</p>
+                                <h3 class="h5 fw-bold m-0">Messages</h3>
+                            </div>
+                        </div>
+                        <button id="refreshChatUsersBtn" class="btn btn-sm bg-white border text-muted" style="width: 32px; height: 32px; border-radius: 9px; border-color: var(--card-border) !important;" title="Refresh users">
+                            <i class="fas fa-rotate small"></i>
+                        </button>
+                    </div>
+                    <div class="input-group input-group-sm mb-3">
+                        <span class="input-group-text bg-white border-end-0 text-muted" style="border-radius: 10px 0 0 10px; border-color: var(--card-border);"><i class="fas fa-search"></i></span>
+                        <input type="text" id="chatUserSearch" class="form-control border-start-0 ps-0 shadow-none" placeholder="Search users..." style="border-radius: 0 10px 10px 0; border-color: var(--card-border);">
+                    </div>
+                    <div id="chat-users-list" class="d-flex flex-column gap-2 overflow-auto flex-grow-1 pe-1" style="min-height: 0;">
+                        <p class="text-muted small m-0">Loading users...</p>
+                    </div>
+                </div>
+
+                <!-- Active Conversation Column -->
+                <div id="chat-thread-col" class="col-12 col-md-8 d-none d-md-flex flex-column h-100 bg-white" style="min-height: 0;">
+                    <div class="d-flex justify-content-between align-items-center px-3 px-md-4 py-3 border-bottom" style="border-color: var(--card-border) !important;">
+                        <div class="d-flex align-items-center gap-3">
+                            <button id="chatBackBtn" class="btn btn-sm bg-light border d-md-none" style="width: 34px; height: 34px; border-radius: 10px;">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <div id="chat-active-avatar" class="rounded-circle d-none align-items-center justify-content-center fw-bold text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, var(--primary), var(--accent)); font-size: 0.9rem;">
+                                U
+                            </div>
+                            <div>
+                                <h4 class="h6 fw-bold m-0" id="chat-active-user">Select a conversation</h4>
+                                <span class="small text-muted d-flex align-items-center gap-1" id="chat-active-status" style="font-size: 0.72rem;">
+                                    <span class="rounded-circle d-inline-block" style="width: 7px; height: 7px; background: #10B981;"></span>
+                                    <span>Choose a user to start messaging</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="chat-messages" class="d-flex flex-column gap-2 overflow-auto flex-grow-1 p-3 p-md-4" style="background: #F8FAFC; min-height: 0;">
+                        <div class="text-center text-muted my-auto py-4">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 52px; height: 52px; background: rgba(67, 56, 202, 0.08); color: var(--primary);">
+                                <i class="fas fa-comments fs-4"></i>
+                            </div>
+                            <p class="fw-semibold text-dark small mb-1">No conversation selected</p>
+                            <p class="small text-muted m-0" style="font-size: 0.78rem;">Pick a user from the list to send a message.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-white border-top flex-shrink-0" style="border-color: var(--card-border) !important;">
+                        <form id="chatForm" class="d-flex align-items-center gap-2 p-1 ps-3" style="background: #F8FAFC; border: 1px solid var(--card-border); border-radius: 14px;">
+                            <input type="text" id="chatInput" class="form-control border-0 bg-transparent shadow-none px-0" placeholder="Write a message..." autocomplete="off" disabled>
+                            <button type="submit" id="chatSendBtn" class="btn btn-gradient px-3 py-2 text-nowrap d-flex align-items-center gap-1" disabled style="border-radius: 10px;">
+                                <i class="fas fa-paper-plane small"></i>
+                                <span class="d-none d-sm-inline small fw-semibold">Send</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div><!-- End Main Wrapper -->
 
     <!-- Mobile Bottom App Navigation -->
@@ -706,6 +771,12 @@
         <button id="mobTabHistory" class="mobile-nav-btn" type="button">
             <i class="fas fa-clock-rotate-left"></i>
             <span>History</span>
+        </button>
+        <button id="mobTabChat" class="mobile-nav-btn" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            <span>Chat</span>
         </button>
         <button id="mobTabProfile" class="mobile-nav-btn" type="button">
             <i class="fas fa-user-circle"></i>
@@ -798,12 +869,12 @@ function createPopup(title, innerHTML, extraClass = "") {
   
   modal.innerHTML = `
     <div class="modal-dialog modal-dialog-centered modal-md" role="document">
-      <div class="modal-content" style="background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border-radius: 0.75rem;">
-        <div class="modal-header" style="border-bottom: 1px solid #e2e8f0; background: #f8fafc; border-radius: 0.75rem 0.75rem 0 0; padding: 1rem 1.25rem;">
-          <h5 class="modal-title font-semibold" style="color: #1e293b; font-size: 1.15rem;">${title}</h5>
+      <div class="modal-content" style="background: #ffffff; border: 1px solid var(--card-border); box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.2); border-radius: 18px;">
+        <div class="modal-header" style="border-bottom: 1px solid var(--card-border); background: #FAFBFD; border-radius: 18px 18px 0 0; padding: 1rem 1.25rem;">
+          <h5 class="modal-title fw-bold display-font" style="color: var(--text-main); font-size: 1.1rem;">${title}</h5>
           <button type="button" class="btn-close" aria-label="Close"></button>
         </div>
-        <div class="modal-body" style="color: #1e293b; padding: 1.25rem;">
+        <div class="modal-body" style="color: var(--text-main); padding: 1.25rem;">
           ${innerHTML}
         </div>
       </div>
@@ -891,9 +962,13 @@ function openProfilePopup() {
       const gender = document.getElementById("settingsGender").value;
       const age = document.getElementById("settingsAge").value;
 
+      const profileHeaders = { "Content-Type": "application/x-www-form-urlencoded" };
+      const csrfToken = getCookieValue("csrf_access_token");
+      if (csrfToken) profileHeaders["X-CSRF-TOKEN"] = csrfToken;
+
       fetch("/update_profile", {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        headers: profileHeaders,
         body: `email=${encodeURIComponent(email)}&gender=${encodeURIComponent(gender)}&age=${encodeURIComponent(age)}`
       }).then(() => {
         currentEmail = email;
@@ -1530,78 +1605,59 @@ document.addEventListener("keydown", (e) => {
         // 3. Sidebar Navigation Views
         const navButtons = [
             document.getElementById("sidebarDashboard"),
-            document.getElementById("sidebarUpload"),
             document.getElementById("sidebarHistory"),
+            document.getElementById("sidebarChat"),
         ];
         const setActiveNav = (activeBtn) => {
             navButtons.forEach((btn) => btn && btn.classList.remove("active"));
             if (activeBtn) activeBtn.classList.add("active");
         };
 
-        const showScannerMode = (mode) => {
+        const showLiveScanner = () => {
+            stopChatPolling();
             document.getElementById("scanner-workspace").style.display = "flex";
             document.getElementById("history-section").style.display = "none";
-            const livePanel = document.getElementById("live-scanner-panel");
-            const uploadPanel = document.getElementById("upload-photo-panel");
-            const heading = document.getElementById("scanner-heading");
-            const eyebrow = document.getElementById("scanner-eyebrow");
-
-            const mobModeLive = document.getElementById("mobModeLive");
-            const mobModeUpload = document.getElementById("mobModeUpload");
-
-            if (mode === "upload") {
-                if (inlineStream) {
-                    inlineStream.getTracks().forEach((t) => t.stop());
-                    inlineStream = null;
-                }
-                livePanel.style.display = "none";
-                uploadPanel.style.display = "block";
-                eyebrow.textContent = "Photo Analysis";
-                heading.textContent = "Upload Photo Scanner";
-                if (mobModeLive && mobModeUpload) {
-                    mobModeLive.className = "btn btn-outline-primary fw-semibold px-2 py-1";
-                    mobModeUpload.className = "btn btn-primary fw-semibold px-2 py-1";
-                }
-            } else {
-                uploadPanel.style.display = "none";
-                livePanel.style.display = "block";
-                eyebrow.textContent = "Scan Face";
-                heading.textContent = "Live Emotion Scanner";
-                if (mobModeLive && mobModeUpload) {
-                    mobModeLive.className = "btn btn-primary fw-semibold px-2 py-1";
-                    mobModeUpload.className = "btn btn-outline-primary fw-semibold px-2 py-1";
-                }
-            }
+            document.getElementById("chat-section").style.display = "none";
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
-
-        document.getElementById("mobModeLive")?.addEventListener("click", () => showScannerMode("live"));
-        document.getElementById("mobModeUpload")?.addEventListener("click", () => showScannerMode("upload"));
 
         const switchMobileTab = (tab) => {
             const scannerCol = document.getElementById("scanner-col");
             const songsCol = document.getElementById("songs-col");
             const workspace = document.getElementById("scanner-workspace");
             const historySec = document.getElementById("history-section");
+            const chatSec = document.getElementById("chat-section");
             const mobButtons = [
                 document.getElementById("mobTabScanner"),
                 document.getElementById("mobTabSongs"),
                 document.getElementById("mobTabHistory"),
+                document.getElementById("mobTabChat"),
             ];
             mobButtons.forEach((b) => b && b.classList.remove("active"));
 
-            if (tab === "history") {
+            if (tab !== "chat") stopChatPolling();
+
+            if (tab === "chat") {
+                workspace.style.display = "none";
+                historySec.style.display = "none";
+                chatSec.style.display = "flex";
+                document.getElementById("mobTabChat")?.classList.add("active");
+                openChatView();
+            } else if (tab === "history") {
+                chatSec.style.display = "none";
                 workspace.style.display = "none";
                 historySec.style.display = "block";
                 document.getElementById("mobTabHistory")?.classList.add("active");
                 loadMoodHistory();
             } else if (tab === "songs") {
+                chatSec.style.display = "none";
                 historySec.style.display = "none";
                 workspace.style.display = "flex";
                 scannerCol?.classList.add("mobile-tab-hidden");
                 songsCol?.classList.remove("mobile-tab-hidden");
                 document.getElementById("mobTabSongs")?.classList.add("active");
             } else {
+                chatSec.style.display = "none";
                 historySec.style.display = "none";
                 workspace.style.display = "flex";
                 songsCol?.classList.add("mobile-tab-hidden");
@@ -1616,6 +1672,7 @@ document.addEventListener("keydown", (e) => {
         document.getElementById("mobTabScanner")?.addEventListener("click", () => switchMobileTab("scanner"));
         document.getElementById("mobTabSongs")?.addEventListener("click", () => switchMobileTab("songs"));
         document.getElementById("mobTabHistory")?.addEventListener("click", () => switchMobileTab("history"));
+        document.getElementById("mobTabChat")?.addEventListener("click", () => switchMobileTab("chat"));
         document.getElementById("mobTabProfile")?.addEventListener("click", (e) => {
             e.stopPropagation();
             if (typeof openProfilePopup === "function") openProfilePopup();
@@ -1623,78 +1680,42 @@ document.addEventListener("keydown", (e) => {
 
         document.getElementById("sidebarDashboard")?.addEventListener("click", (e) => {
             setActiveNav(e.currentTarget);
-            showScannerMode("live");
-            switchMobileTab("scanner");
-        });
-
-        document.getElementById("sidebarUpload")?.addEventListener("click", (e) => {
-            setActiveNav(e.currentTarget);
-            showScannerMode("upload");
+            showLiveScanner();
             switchMobileTab("scanner");
         });
 
         document.getElementById("sidebarHistory")?.addEventListener("click", (e) => {
+            stopChatPolling();
             setActiveNav(e.currentTarget);
             document.getElementById("scanner-workspace").style.display = "none";
+            document.getElementById("chat-section").style.display = "none";
             document.getElementById("history-section").style.display = "block";
             loadMoodHistory();
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
 
-        document.getElementById("refreshHistoryBtn")?.addEventListener("click", loadMoodHistory);
-
-        document.getElementById("photoUploadInput")?.addEventListener("change", (ev) => {
-            const file = ev.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (re) => {
-                const preview = document.getElementById("upload-preview-img");
-                const placeholder = document.getElementById("upload-placeholder");
-                const moodResult = document.getElementById("upload-mood-result");
-                const headerPill = document.getElementById("header-mood-pill");
-                const suggestedBadge = document.getElementById("suggested-mood-badge");
-
-                preview.src = re.target.result;
-                preview.style.display = "block";
-                placeholder.style.display = "none";
-
-                moodResult.innerHTML = `
-                    <div class="d-flex align-items-center justify-content-center gap-2 py-1">
-                        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-                        <span class="small fw-bold text-primary">Analyzing uploaded photo locally...</span>
-                    </div>
-                `;
-
-                window.detectMoodClientSide(re.target.result)
-                    .then((res) => {
-                        if (!res.emotion || res.emotion === "No face detected" || res.emotion === "Invalid image") {
-                            moodResult.innerHTML = `<div class="p-2 rounded bg-danger-subtle text-danger small fw-bold"><i class="fas fa-exclamation-triangle me-1"></i> No face clearly detected in this photo. Try another image.</div>`;
-                            return;
-                        }
-                        moodResult.innerHTML = `
-                            <div class="d-flex align-items-center justify-content-between p-2 rounded bg-success-subtle text-success fw-bold">
-                                <span class="fs-6"><i class="fas fa-check-circle me-2"></i>Detected Mood: <span class="text-dark">${res.emotion}</span></span>
-                                <span class="badge bg-success text-white">${res.confidence}% Confidence</span>
-                            </div>
-                        `;
-                        if (headerPill) headerPill.innerHTML = `<i class="fas fa-smile-beam me-1"></i> Mood: ${res.emotion}`;
-                        const mobileTopMood = document.getElementById("mobile-top-mood");
-                        if (mobileTopMood) mobileTopMood.textContent = res.emotion;
-                        if (suggestedBadge) suggestedBadge.textContent = `Mood: ${res.emotion}`;
-                        compressImageForDrive(re.target.result).then((imgData) => {
-                            saveMoodLog(res.emotion, res.confidence, "upload", imgData);
-                        });
-                        loadSuggestedSongs(res.emotion);
-                        if (window.innerWidth < 1200 && typeof window.switchMobileTab === "function") {
-                            setTimeout(() => window.switchMobileTab("songs"), 800);
-                        }
-                    })
-                    .catch((err) => {
-                        moodResult.innerHTML = `<p class="text-danger small m-0 fw-bold">Error detecting mood: ${err.message}</p>`;
-                    });
-            };
-            reader.readAsDataURL(file);
+        document.getElementById("sidebarChat")?.addEventListener("click", (e) => {
+            setActiveNav(e.currentTarget);
+            document.getElementById("scanner-workspace").style.display = "none";
+            document.getElementById("history-section").style.display = "none";
+            document.getElementById("chat-section").style.display = "flex";
+            openChatView();
+            window.scrollTo({ top: 0, behavior: "smooth" });
         });
+
+        document.getElementById("refreshChatUsersBtn")?.addEventListener("click", loadChatUsers);
+        document.getElementById("chatUserSearch")?.addEventListener("input", renderChatUsers);
+        document.getElementById("chatBackBtn")?.addEventListener("click", () => {
+            document.getElementById("chat-users-col")?.classList.remove("d-none");
+            document.getElementById("chat-thread-col")?.classList.add("d-none");
+            document.getElementById("chat-thread-col")?.classList.remove("d-flex");
+        });
+        document.getElementById("chatForm")?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            sendChatMessage();
+        });
+
+        document.getElementById("refreshHistoryBtn")?.addEventListener("click", loadMoodHistory);
 
         document.getElementById("openProfile")?.addEventListener("click", () => {
             if (typeof openProfilePopup === "function") openProfilePopup();
@@ -1866,6 +1887,19 @@ document.addEventListener("keydown", (e) => {
         }).catch(() => {});
     }
 
+    function getMoodBadgeStyle(mood) {
+        const map = {
+            happy: "background: rgba(16, 185, 129, 0.12); color: #047857; border: 1px solid rgba(16, 185, 129, 0.3);",
+            sad: "background: rgba(14, 165, 233, 0.12); color: #0369A1; border: 1px solid rgba(14, 165, 233, 0.3);",
+            angry: "background: rgba(239, 68, 68, 0.12); color: #B91C1C; border: 1px solid rgba(239, 68, 68, 0.3);",
+            surprise: "background: rgba(245, 158, 11, 0.14); color: #B45309; border: 1px solid rgba(245, 158, 11, 0.32);",
+            fear: "background: rgba(139, 92, 246, 0.12); color: #6D28D9; border: 1px solid rgba(139, 92, 246, 0.3);",
+            disgust: "background: rgba(249, 115, 22, 0.12); color: #C2410C; border: 1px solid rgba(249, 115, 22, 0.3);",
+            neutral: "background: rgba(100, 116, 139, 0.12); color: #334155; border: 1px solid rgba(100, 116, 139, 0.25);",
+        };
+        return map[(mood || "").toLowerCase()] || map.neutral;
+    }
+
     function loadMoodHistory() {
         const listEl = document.getElementById("mood-history-list");
         const summaryEl = document.getElementById("mood-history-summary");
@@ -1877,35 +1911,28 @@ document.addEventListener("keydown", (e) => {
             .then((logs) => {
                 if (!Array.isArray(logs) || logs.length === 0) {
                     summaryEl.innerHTML = "";
-                    listEl.innerHTML = `<p class="text-muted small m-0">No scans saved yet. Scan your face or upload a photo to build your mood history.</p>`;
+                    listEl.innerHTML = `<p class="text-muted small m-0">No scans saved yet. Scan your face to build your mood history.</p>`;
                     return;
                 }
 
                 const counts = {};
                 logs.forEach((l) => { counts[l.mood] = (counts[l.mood] || 0) + 1; });
                 summaryEl.innerHTML = Object.entries(counts)
-                    .map(([m, c]) => `<span class="badge rounded-pill px-3 py-2" style="background: rgba(67, 56, 202, 0.1); color: var(--primary); border: 1px solid rgba(67, 56, 202, 0.2);">${m}: ${c}</span>`)
+                    .map(([m, c]) => `<span class="badge rounded-pill px-3 py-2 fw-semibold" style="${getMoodBadgeStyle(m)}">${m}: ${c}</span>`)
                     .join("");
 
                 listEl.innerHTML = logs.map((entry) => {
                     const dt = new Date(entry.ts * 1000).toLocaleString();
-                    const srcLabel = entry.source === "upload" ? "Photo Upload" : "Webcam";
-                    const photoBtn = entry.drive_url
-                        ? `<a href="${entry.drive_url}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary fw-semibold"><i class="fab fa-google-drive me-1"></i> Photo</a>`
-                        : "";
                     return `
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 rounded-3 border" style="background: #F8FAFC; border-color: var(--card-border) !important;">
-                            <div>
-                                <span class="fw-bold text-dark me-2">${entry.mood}</span>
-                                <span class="badge bg-success-subtle text-success me-2">${entry.confidence}%</span>
-                                <span class="small text-muted mono-font">${srcLabel} • ${dt}</span>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="badge rounded-pill px-3 py-1 fw-semibold" style="${getMoodBadgeStyle(entry.mood)}">${entry.mood}</span>
+                                <span class="badge bg-success-subtle text-success">${entry.confidence}%</span>
+                                <span class="small text-muted mono-font">${dt}</span>
                             </div>
-                            <div class="d-flex align-items-center gap-2">
-                                ${photoBtn}
-                                <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="playHistoryMood('${entry.mood}')">
-                                    <i class="fas fa-music me-1"></i> Play Vibe
-                                </button>
-                            </div>
+                            <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="playHistoryMood('${entry.mood}')">
+                                <i class="fas fa-music me-1"></i> Play Vibe
+                            </button>
                         </div>
                     `;
                 }).join("");
@@ -1914,6 +1941,208 @@ document.addEventListener("keydown", (e) => {
                 listEl.innerHTML = `<p class="text-danger small m-0">Could not load mood history.</p>`;
             });
     }
+
+    let activeChatUser = null;
+    let chatPollTimer = null;
+    let cachedChatUsers = [];
+
+    function stopChatPolling() {
+        if (chatPollTimer) {
+            clearInterval(chatPollTimer);
+            chatPollTimer = null;
+        }
+    }
+
+    function openChatView() {
+        loadChatUsers();
+        stopChatPolling();
+        chatPollTimer = setInterval(() => {
+            loadChatUsers();
+            if (activeChatUser) fetchChatMessages(false);
+        }, 3000);
+    }
+
+    function formatLastSeen(ts) {
+        if (!ts) return { text: "Offline", online: false };
+        const diff = Math.floor(Date.now() / 1000) - ts;
+        if (diff < 60) return { text: "Online", online: true };
+        if (diff < 3600) return { text: `Last seen ${Math.floor(diff / 60)}m ago`, online: false };
+        if (diff < 86400) return { text: `Last seen ${Math.floor(diff / 3600)}h ago`, online: false };
+        const d = new Date(ts * 1000);
+        return { text: `Last seen ${d.toLocaleDateString([], { month: "short", day: "numeric" })}`, online: false };
+    }
+
+    function updateActiveChatHeaderStatus() {
+        if (!activeChatUser) return;
+        const userObj = cachedChatUsers.find((u) => u.username === activeChatUser);
+        const status = formatLastSeen(userObj ? userObj.last_seen : 0);
+        const statusEl = document.getElementById("chat-active-status");
+        if (statusEl) {
+            const dotColor = status.online ? "#10B981" : "#94A3B8";
+            statusEl.innerHTML = `<span class="rounded-circle d-inline-block" style="width: 7px; height: 7px; background: ${dotColor};"></span><span>${status.text}</span>`;
+        }
+    }
+
+    function renderChatUsers() {
+        const listEl = document.getElementById("chat-users-list");
+        const query = (document.getElementById("chatUserSearch")?.value || "").trim().toLowerCase();
+        if (!listEl) return;
+
+        const filtered = cachedChatUsers.filter(
+            (u) => u.username !== currentUsername && u.username.toLowerCase().includes(query)
+        );
+        if (filtered.length === 0) {
+            listEl.innerHTML = `<p class="text-muted small m-0">${cachedChatUsers.length === 0 ? "No other users registered yet." : "No matching users."}</p>`;
+            return;
+        }
+
+        listEl.innerHTML = filtered.map((u) => {
+            const isActive = u.username === activeChatUser;
+            const initial = escapeHtml(u.username.charAt(0).toUpperCase());
+            const status = formatLastSeen(u.last_seen);
+            return `
+                <button type="button" onclick="selectChatUser('${u.username}')" class="btn text-start d-flex align-items-center gap-3 p-2 px-3 rounded-3 border ${isActive ? 'border-primary' : 'bg-white'}" style="background: ${isActive ? 'rgba(67, 56, 202, 0.08)' : '#FFFFFF'}; border-color: ${isActive ? 'var(--primary)' : 'var(--card-border)'} !important;">
+                    <div class="position-relative flex-shrink-0">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width: 36px; height: 36px; background: ${isActive ? 'var(--primary)' : 'linear-gradient(135deg, #6366F1, #0EA5E9)'}; font-size: 0.85rem;">
+                            ${initial}
+                        </div>
+                        <span class="position-absolute bottom-0 end-0 rounded-circle border border-white" style="width: 10px; height: 10px; background: ${status.online ? '#10B981' : '#CBD5E1'};"></span>
+                    </div>
+                    <div class="overflow-hidden flex-grow-1">
+                        <div class="fw-semibold text-dark text-truncate" style="font-size: 0.88rem;">${escapeHtml(u.username)}</div>
+                        <div class="text-muted text-truncate" style="font-size: 0.7rem;">${status.text}</div>
+                    </div>
+                </button>
+            `;
+        }).join("");
+        updateActiveChatHeaderStatus();
+    }
+
+    function loadChatUsers() {
+        const listEl = document.getElementById("chat-users-list");
+        if (!listEl) return;
+        fetch("/users/list")
+            .then((r) => r.json())
+            .then((users) => {
+                cachedChatUsers = Array.isArray(users) ? users : [];
+                renderChatUsers();
+            })
+            .catch(() => {
+                listEl.innerHTML = `<p class="text-danger small m-0">Could not load users.</p>`;
+            });
+    }
+
+    function selectChatUser(username) {
+        activeChatUser = username;
+        document.getElementById("chat-active-user").textContent = username;
+        const avatarEl = document.getElementById("chat-active-avatar");
+        if (avatarEl) {
+            avatarEl.textContent = username.charAt(0).toUpperCase();
+            avatarEl.classList.remove("d-none");
+            avatarEl.classList.add("d-flex");
+        }
+        updateActiveChatHeaderStatus();
+        document.getElementById("chatInput").disabled = false;
+        document.getElementById("chatSendBtn").disabled = false;
+        document.getElementById("chatInput").focus();
+
+        if (window.innerWidth < 768) {
+            document.getElementById("chat-users-col")?.classList.add("d-none");
+            const threadCol = document.getElementById("chat-thread-col");
+            threadCol?.classList.remove("d-none");
+            threadCol?.classList.add("d-flex");
+        }
+        renderChatUsers();
+        fetchChatMessages(true);
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    function formatChatDayLabel(ts) {
+        const d = new Date(ts * 1000);
+        const today = new Date();
+        const yesterday = new Date();
+        yesterday.setDate(today.getDate() - 1);
+        if (d.toDateString() === today.toDateString()) return "Today";
+        if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+        return d.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function fetchChatMessages(scrollToBottom = true) {
+        if (!activeChatUser) return;
+        const box = document.getElementById("chat-messages");
+        if (!box) return;
+        const wasAtBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+
+        fetch(`/chat/fetch?user=${encodeURIComponent(activeChatUser)}`)
+            .then((r) => r.json())
+            .then((msgs) => {
+                if (!Array.isArray(msgs) || msgs.length === 0) {
+                    box.innerHTML = `<div class="text-center text-muted small my-auto">No messages yet. Say hi to <b>${escapeHtml(activeChatUser)}</b>!</div>`;
+                    return;
+                }
+                let lastDay = "";
+                box.innerHTML = msgs.map((m) => {
+                    const dayLabel = formatChatDayLabel(m.ts);
+                    const divider = dayLabel !== lastDay
+                        ? `<div class="text-center my-2"><span class="badge rounded-pill bg-white text-muted border px-3 py-1 fw-medium" style="font-size: 0.68rem; border-color: var(--card-border) !important;">${dayLabel}</span></div>`
+                        : "";
+                    lastDay = dayLabel;
+
+                    const isMe = m.from === currentUsername;
+                    const t = new Date(m.ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                    return `${divider}
+                        <div class="d-flex flex-column ${isMe ? 'align-items-end' : 'align-items-start'}">
+                            <div class="px-3 py-2 shadow-sm" style="max-width: 78%; border-radius: ${isMe ? '16px 16px 4px 16px' : '16px 16px 16px 4px'}; background: ${isMe ? 'linear-gradient(135deg, #4338CA, #6366F1)' : '#FFFFFF'}; color: ${isMe ? '#FFFFFF' : '#0F172A'}; border: ${isMe ? 'none' : '1px solid var(--card-border)'}; font-size: 0.88rem; line-height: 1.45;">
+                                ${escapeHtml(m.text)}
+                            </div>
+                            <span class="text-muted mt-1 px-1" style="font-size: 0.65rem;">${t}</span>
+                        </div>
+                    `;
+                }).join("");
+                if (scrollToBottom || wasAtBottom) box.scrollTop = box.scrollHeight;
+            })
+            .catch(() => {});
+    }
+
+    function sendChatMessage() {
+        const input = document.getElementById("chatInput");
+        if (!input || !activeChatUser || activeChatUser === currentUsername) return;
+        const text = input.value.trim();
+        if (!text) return;
+
+        const headers = { "Content-Type": "application/json" };
+        const csrf = getCookieValue("csrf_access_token");
+        if (csrf) headers["X-CSRF-TOKEN"] = csrf;
+
+        input.value = "";
+        fetch("/chat/send", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ to: activeChatUser, text }),
+        })
+            .then((r) => r.json())
+            .then(() => fetchChatMessages(true))
+            .catch(() => {});
+    }
+
+    // Auto-focus chat input when typing any printable key in an active chat
+    document.addEventListener("keydown", (e) => {
+        const chatSec = document.getElementById("chat-section");
+        const chatInput = document.getElementById("chatInput");
+        if (!chatSec || chatSec.style.display === "none" || !activeChatUser || !chatInput || chatInput.disabled) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = (document.activeElement?.tagName || "").toUpperCase();
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (document.querySelector(".modal.show")) return;
+        if (e.key.length === 1) {
+            chatInput.focus();
+        }
+    });
 
     function playHistoryMood(mood) {
         const headerPill = document.getElementById("header-mood-pill");

@@ -7,6 +7,7 @@ import secrets
 import random
 import logging
 import threading
+from datetime import timedelta
 
 import requests
 from flask import Flask, request, render_template, redirect, url_for, jsonify, make_response
@@ -14,7 +15,7 @@ from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_jwt_extended import (
     JWTManager, create_access_token, jwt_required, get_jwt_identity, 
-    set_access_cookies, unset_jwt_cookies
+    set_access_cookies, unset_jwt_cookies, verify_jwt_in_request
 )
 import spotipy
 from spotipy.oauth2 import SpotifyClientCredentials
@@ -41,6 +42,7 @@ IS_PRODUCTION = os.environ.get("FLASK_ENV", "development") == "production"
 # Security configuration
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
 app.config["JWT_SECRET_KEY"] = os.environ.get("JWT_SECRET_KEY") or secrets.token_hex(32)
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=1)
 app.config["JWT_TOKEN_LOCATION"] = ["cookies"]
 app.config["JWT_COOKIE_SECURE"] = IS_PRODUCTION  # True for HTTPS in production
 app.config["JWT_ACCESS_COOKIE_PATH"] = "/"
@@ -84,6 +86,7 @@ class User(db.Model):
     email = db.Column(db.String(120), default="")
     gender = db.Column(db.String(20), default="")
     age = db.Column(db.String(10), default="")
+    last_seen = db.Column(db.Integer, default=0)
     created_at = db.Column(db.DateTime, default=db.func.now())
 
     def to_dict(self):
@@ -133,6 +136,10 @@ class Message(db.Model):
 # Create tables and ensure new columns exist
 with app.app_context():
     db.create_all()
+    existing_user_cols = {c["name"] for c in db.inspect(db.engine).get_columns("users")}
+    if "last_seen" not in existing_user_cols:
+        db.session.execute(db.text("ALTER TABLE users ADD COLUMN last_seen INTEGER DEFAULT 0"))
+        db.session.commit()
     existing_cols = {c["name"] for c in db.inspect(db.engine).get_columns("mood_logs")}
     if "drive_url" not in existing_cols:
         db.session.execute(db.text("ALTER TABLE mood_logs ADD COLUMN drive_url VARCHAR(255) DEFAULT ''"))
@@ -346,6 +353,24 @@ def get_songs_spotify(mood: str) -> list:
 # ---------------------------
 # Routes
 # ---------------------------
+@app.before_request
+def update_user_last_seen():
+    """Record last_seen timestamp for authenticated users."""
+    if request.endpoint and request.endpoint.startswith("static"):
+        return
+    try:
+        verify_jwt_in_request(optional=True)
+        username = get_jwt_identity()
+        if username:
+            user = User.query.filter_by(username=username).first()
+            if user:
+                now = int(time.time())
+                if not user.last_seen or now - user.last_seen >= 15:
+                    user.last_seen = now
+                    db.session.commit()
+    except Exception:
+        pass
+
 @app.route("/")
 def root(): return redirect(url_for("login"))
 
@@ -510,9 +535,12 @@ def chat_send():
         return jsonify({"error": "Missing fields"}), 400
     
     username = get_jwt_identity()
+    receiver = (body.get("to") or "").strip()
+    if not receiver or receiver == username:
+        return jsonify({"error": "Cannot send message to yourself"}), 400
     new_msg = Message(
         sender=username,
-        receiver=body["to"],
+        receiver=receiver,
         text=body["text"],
         timestamp=int(time.time())
     )
@@ -544,7 +572,7 @@ def chat_fetch():
 def users_list():
     username = get_jwt_identity()
     users = User.query.filter(User.username != username).all()
-    return jsonify([u.username for u in users])
+    return jsonify([{"username": u.username, "last_seen": u.last_seen or 0} for u in users])
 
 
 
